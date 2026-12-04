@@ -206,7 +206,7 @@ export default function FoxSnowmanScene() {
 
           {/* Снігова куля, яку лисеня котить під час будівництва */}
           {stage < 3 && started && (
-            <g className={`id-fox-scene__rolling-ball id-fox-scene__rolling-ball--stage-${stage} ${isBuilding ? 'is-rolling' : ''}`}>
+            <g key={stage} className={`id-fox-scene__rolling-ball id-fox-scene__rolling-ball--stage-${stage} ${isBuilding ? 'is-rolling' : ''}`}>
               <circle cx="340" cy="160" r="10" fill="url(#id-fox-ball)" />
               <path d="M334 155 Q338 150 343 153" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="1.5" strokeLinecap="round" />
             </g>
