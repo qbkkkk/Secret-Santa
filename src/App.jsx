@@ -178,6 +178,65 @@ const GIFT_IDEAS = [
   "Підписка на сервіс або застосунок"
 ];
 
+function SnowParticles({ count = 260, reducedMotion = false }) {
+  const pointsRef = useRef();
+
+  const { positions, speeds } = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const spd = new Float32Array(count);
+
+    for (let i = 0; i < count; i += 1) {
+      const i3 = i * 3;
+      pos[i3] = (Math.random() - 0.5) * 10;
+      pos[i3 + 1] = Math.random() * 8 - 2;
+      pos[i3 + 2] = (Math.random() - 0.5) * 8;
+      spd[i] = 0.25 + Math.random() * 0.55;
+    }
+
+    return { positions: pos, speeds: spd };
+  }, [count]);
+
+  useFrame((state, delta) => {
+    if (!pointsRef.current || reducedMotion) return;
+
+    const attr = pointsRef.current.geometry.attributes.position;
+    const t = state.clock.getElapsedTime();
+
+    for (let i = 0; i < count; i += 1) {
+      const i3 = i * 3;
+      attr.array[i3 + 1] -= speeds[i] * delta * 1.4;
+      attr.array[i3] += Math.sin(t * 0.6 + i) * delta * 0.12;
+
+      if (attr.array[i3 + 1] < -3.5) {
+        attr.array[i3 + 1] = 4.5;
+        attr.array[i3] = (Math.random() - 0.5) * 10;
+      }
+    }
+
+    attr.needsUpdate = true;
+  });
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={count}
+          array={positions}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#fef9c3"
+        size={0.055}
+        transparent
+        opacity={0.75}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
 function AnimatedChristmasTree() {
   const treeRef = useRef();
   const garlandMaterials = useRef([]);
@@ -575,6 +634,7 @@ export default function App() {
           <pointLight position={[10, 10, 10]} intensity={1.5} color="#fef08a" />
           <directionalLight position={[-5, 5, 5]} intensity={0.8} color="#10b981" />
           <Suspense fallback={null}>
+            <SnowParticles />
             <AnimatedChristmasTree />
           </Suspense>
         </Canvas>
