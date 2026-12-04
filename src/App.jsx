@@ -790,17 +790,13 @@ export default function App() {
           Магічний простір подарунків
         </div>
 
-        <div className="hero-copy">
-          <h1 className="hero-title text-4xl md:text-6xl lg:text-7xl font-serif font-bold tracking-tight text-slate-100 max-w-4xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-            Таємний Санта <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 bg-clip-text text-transparent">Interdesign</span>
-          </h1>
+        <h1 className="hero-title text-4xl md:text-6xl lg:text-7xl font-serif font-bold tracking-tight text-slate-100 max-w-4xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+          Таємний Санта <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 bg-clip-text text-transparent">Interdesign</span>
+        </h1>
 
-          <p className="mt-4 text-base md:text-lg text-emerald-50 max-w-2xl font-medium leading-relaxed">
-            Паперове жеребкування вже відбулося. Залиште свої новорічні бажання або таємно дізнайтеся, що хоче отримати ваш колега!
-          </p>
-        </div>
-
-        <div className="mt-10 flex flex-col sm:flex-row gap-5 w-full max-w-md justify-center">
+        <p className="hero-description mt-4 inline-block text-base md:text-lg text-emerald-50 max-w-2xl font-medium leading-relaxed px-3 py-2 rounded-xl bg-[#03130d]/45 shadow-[0_2px_14px_rgba(0,0,0,0.35)] backdrop-blur-[2px]">
+          Паперове жеребкування вже відбулося. Залиште свої новорічні бажання або таємно дізнайтеся, що хоче отримати ваш колега!
+        </p>        <div className="mt-10 flex flex-col sm:flex-row gap-5 w-full max-w-md justify-center">
           <button
             onClick={() => { playSoundEffect('click'); setActiveModal('create'); }}
             className="group relative px-8 py-4 rounded-xl font-medium text-emerald-950 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-200 shadow-[0_0_25px_rgba(251,191,36,0.4)] hover:shadow-[0_0_35px_rgba(251,191,36,0.6)] transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-3 overflow-hidden"
