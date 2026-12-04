@@ -821,8 +821,8 @@ export default function App() {
       </main>
 
       {activeModal === 'create' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
-          <div className="modal-glass relative w-full max-w-2xl bg-[#071a13]/95 border border-amber-300/25 rounded-3xl p-6 md:p-8 shadow-[0_30px_100px_rgba(0,0,0,0.6)] text-left max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto overscroll-contain p-2 sm:p-4 bg-black/70 backdrop-blur-md animate-fade-in">
+          <div className="modal-glass relative my-auto w-full max-w-2xl bg-[#071a13]/95 border border-amber-300/25 rounded-3xl p-4 sm:p-6 md:p-8 shadow-[0_30px_100px_rgba(0,0,0,0.6)] text-left max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-y-auto overscroll-contain flex flex-col">
             <button
               onClick={closeModal}
               className="absolute top-4 right-4 p-2 text-emerald-400 hover:text-amber-300 rounded-lg hover:bg-emerald-900/40 transition"
@@ -852,7 +852,7 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col h-full overflow-hidden">
+              <div className="flex flex-col min-h-0">
                 <div className="flex items-center justify-between border-b border-emerald-800/60 pb-4 mb-4">
                   <div>
                     <span className="text-xs text-amber-400 uppercase tracking-widest font-semibold">Вішліст учасника</span>
@@ -930,7 +930,7 @@ export default function App() {
                   <p className="mt-2 text-[10px] text-emerald-200/45">У добірці {GIFT_IDEAS.length} різних варіантів для натхнення.</p>
                 </div>
 
-                <div className="flex-1 overflow-y-auto pr-1 space-y-3">
+                <div className="flex-1 min-h-[120px] overflow-y-auto overscroll-contain pr-1 space-y-3">
                   {isLoading ? (
                     <div className="flex items-center justify-center py-10 text-emerald-400 gap-2">
                       <Loader2 className="w-6 h-6 animate-spin" /> Завантаження бажань...
@@ -971,8 +971,8 @@ export default function App() {
       )}
 
       {activeModal === 'find' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-2xl bg-[#091f17]/95 border border-amber-500/30 rounded-2xl p-6 md:p-8 shadow-2xl text-left max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto overscroll-contain p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-fade-in">
+          <div className="relative my-auto w-full max-w-2xl bg-[#091f17]/95 border border-amber-500/30 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl text-left max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-y-auto overscroll-contain flex flex-col">
             <button
               onClick={closeModal}
               className="absolute top-4 right-4 p-2 text-emerald-400 hover:text-amber-300 rounded-lg hover:bg-emerald-900/40 transition"
@@ -1057,7 +1057,7 @@ export default function App() {
             )}
 
             {findStep === 3 && (
-              <div className="flex flex-col h-full overflow-hidden">
+              <div className="flex flex-col min-h-0">
                 <div className="flex items-center justify-between border-b border-emerald-800/60 pb-4 mb-4">
                   <div>
                     <span className="text-xs text-amber-400 uppercase tracking-widest font-semibold flex items-center gap-1.5">
@@ -1073,7 +1073,7 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto pr-1 space-y-3">
+                <div className="flex-1 min-h-[120px] overflow-y-auto overscroll-contain pr-1 space-y-3">
                   {wishlistItems.length === 0 ? (
                     <div className="text-center py-12 text-emerald-300/70 border border-dashed border-emerald-800/40 rounded-xl">
                       Учасник <strong className="text-amber-300">{selectedName}</strong> ще не додав(ла) побажань до свого списку.
