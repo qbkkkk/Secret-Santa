@@ -190,6 +190,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .id-fox-scene__snow-specks,
+  .id-fox-scene__rolling-ball,
+  .id-fox-scene__ball-pop,
+  .id-fox-scene__details,
+  .id-fox-scene__fox.is-celebrating,
+  .id-fox-scene__fox.is-waving .id-fox-scene__paw,
   .id-fox-scene__head,
   .id-fox-scene__tail,
   .id-fox-scene__eyes,
