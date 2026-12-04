@@ -347,7 +347,7 @@ function AnimatedChristmasTree() {
 
     bulbRefs.current.forEach((node, index) => {
       if (!node) return;
-      const progress = easeOut((t - 1.72 - index * 0.014) / 0.34);
+      const progress = easeOut((t - 1.72 - index * 0.0115) / 0.34);
       node.scale.setScalar(Math.max(0.001, progress));
     });
 
