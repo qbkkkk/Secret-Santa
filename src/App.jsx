@@ -102,14 +102,14 @@ const SYMBOLS_DATA = [
   )}
 ];
 
-const SNOWFLAKES = Array.from({ length: 76 }, (_, index) => ({
+const SNOWFLAKES = Array.from({ length: 88 }, (_, index) => ({
   id: index,
   left: (index * 37.7 + Math.random() * 18) % 100,
-  delay: Math.random() * -24,
-  duration: 12 + Math.random() * 18,
-  size: 7 + Math.random() * 13,
-  drift: -35 + Math.random() * 70,
-  opacity: 0.22 + Math.random() * 0.62
+  delay: Math.random() * -28,
+  duration: 15 + Math.random() * 22,
+  size: 1.5 + Math.random() * 2.8,
+  drift: -55 + Math.random() * 110,
+  opacity: 0.35 + Math.random() * 0.6
 }));
 
 const PARTICIPANTS = [
@@ -190,83 +190,116 @@ const GIFT_IDEAS = [
 
 function AnimatedChristmasTree() {
   const treeRef = useRef();
+  const garlandMaterials = useRef([]);
+
+  const petals = useMemo(() => {
+    const layers = [
+      { y: -0.45, radius: 0.78, length: 1.05, count: 8, tilt: 0.92 },
+      { y: 0.42, radius: 0.62, length: 0.88, count: 8, tilt: 0.78 },
+      { y: 1.18, radius: 0.43, length: 0.72, count: 7, tilt: 0.62 },
+      { y: 1.82, radius: 0.22, length: 0.58, count: 6, tilt: 0.42 }
+    ];
+    return layers.flatMap((layer, layerIndex) =>
+      Array.from({ length: layer.count }, (_, index) => {
+        const angle = (index / layer.count) * Math.PI * 2 + layerIndex * 0.24;
+        return {
+          key: `${layerIndex}-${index}`,
+          position: [Math.cos(angle) * layer.radius, layer.y, Math.sin(angle) * layer.radius],
+          rotation: [Math.cos(angle) * layer.tilt, -angle, Math.sin(angle) * layer.tilt],
+          scale: [0.3 + layerIndex * 0.025, layer.length, 0.16 + layerIndex * 0.012],
+          shade: (index + layerIndex) % 3
+        };
+      })
+    );
+  }, []);
+
+  const garland = useMemo(() => Array.from({ length: 64 }, (_, index) => {
+    const progress = index / 63;
+    const angle = progress * Math.PI * 2 * 5.5;
+    const y = -0.95 + progress * 3.25;
+    const radius = 0.98 - progress * 0.72;
+    return {
+      position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
+      phase: index * 0.43
+    };
+  }), []);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     if (treeRef.current) {
-      treeRef.current.rotation.y = Math.sin(t * 0.2) * 0.15;
-      treeRef.current.position.y = Math.sin(t * 0.5) * 0.1 - 1.2;
+      treeRef.current.rotation.y = t * 0.22;
+      treeRef.current.position.y = Math.sin(t * 0.45) * 0.07 - 0.85;
     }
+    garlandMaterials.current.forEach((material, index) => {
+      if (material) {
+        const phase = garland[index]?.phase || 0;
+        material.emissiveIntensity = 0.45 + (Math.sin(t * 3.2 + phase) + 1) * 1.15;
+      }
+    });
   });
 
-  const ornaments = useMemo(() => {
-    const items = [];
-    const colors = ['#ef4444', '#fbbf24', '#e11d48', '#f59e0b', '#ffffff'];
-    for (let i = 0; i < 45; i++) {
-      const y = (Math.random() * 3.5) - 1.5;
-      const radius = (2 - (y + 1.5) * 0.45) * 0.85;
-      const angle = Math.random() * Math.PI * 2;
-      items.push({
-        position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
-        color: colors[Math.floor(Math.random() * colors.length)],
-        size: 0.08 + Math.random() * 0.06
-      });
-    }
-    return items;
-  }, []);
-
   return (
-    <group ref={treeRef} position={[0, -1.2, 0]}>
-      <mesh position={[0, -0.6, 0]}>
-        <cylinderGeometry args={[0.2, 0.3, 1.2, 16]} />
-        <meshStandardMaterial color="#2d1810" roughness={0.9} />
+    <group ref={treeRef} position={[0, -0.85, 0]}>
+      <mesh position={[0, -1.12, 0]}>
+        <cylinderGeometry args={[0.055, 0.11, 1.2, 16]} />
+        <meshStandardMaterial color="#365b48" roughness={0.65} />
       </mesh>
-      <mesh position={[0, 0, 0]}>
-        <coneGeometry args={[2.2, 1.6, 32]} />
-        <meshStandardMaterial color="#064e3b" roughness={0.4} metalness={0.1} />
-      </mesh>
-      <mesh position={[0, 0.9, 0]}>
-        <coneGeometry args={[1.7, 1.4, 32]} />
-        <meshStandardMaterial color="#047857" roughness={0.4} metalness={0.1} />
-      </mesh>
-      <mesh position={[0, 1.7, 0]}>
-        <coneGeometry args={[1.2, 1.2, 32]} />
-        <meshStandardMaterial color="#059669" roughness={0.3} metalness={0.1} />
-      </mesh>
-      <mesh position={[0, 2.4, 0]}>
-        <coneGeometry args={[0.7, 1.0, 32]} />
-        <meshStandardMaterial color="#10b981" roughness={0.3} metalness={0.1} />
-      </mesh>
-      <group position={[0, 3.05, 0]}>
-        <mesh>
-          <octahedronGeometry args={[0.25, 1]} />
-          <meshStandardMaterial color="#fff4bd" emissive="#fbbf24" emissiveIntensity={2.8} metalness={0.65} roughness={0.18} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.34, 0.025, 8, 48]} />
-          <meshStandardMaterial color="#fcd34d" emissive="#f59e0b" emissiveIntensity={1.4} metalness={0.8} />
-        </mesh>
-        <pointLight color="#fbbf24" intensity={4} distance={6} />
-      </group>
-      {[[-0.55, 1.65], [0.12, 1.0], [0.72, 0.28], [1.34, -0.48]].map(([radius, y], idx) => (
-        <mesh key={idx} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[Math.abs(radius) + 0.62, 0.018, 6, 96]} />
-          <meshStandardMaterial color="#fcd34d" emissive="#d97706" emissiveIntensity={0.65} metalness={0.85} roughness={0.25} />
-        </mesh>
-      ))}
-      {ornaments.map((item, idx) => (
-        <mesh key={idx} position={item.position}>
-          <sphereGeometry args={[item.size, 16, 16]} />
-          <meshStandardMaterial
-            color={item.color}
-            roughness={0.2}
-            metalness={0.8}
-            emissive={item.color}
-            emissiveIntensity={0.3}
+
+      {petals.map((petal, index) => (
+        <mesh key={petal.key} position={petal.position} rotation={petal.rotation} scale={petal.scale}>
+          <sphereGeometry args={[1, 28, 20]} />
+          <meshPhysicalMaterial
+            color={petal.shade === 0 ? "#fffdf7" : petal.shade === 1 ? "#f5eee3" : "#e9e0d4"}
+            roughness={0.3}
+            metalness={0.04}
+            clearcoat={0.8}
+            clearcoatRoughness={0.2}
+            side={2}
           />
         </mesh>
       ))}
-      <Sparkles count={105} scale={[5, 5.5, 5]} size={3.5} speed={0.65} color="#fff1b8" />
+
+      <group position={[0, 2.35, 0]}>
+        {Array.from({ length: 6 }, (_, index) => {
+          const angle = (index / 6) * Math.PI * 2;
+          return (
+            <mesh key={index} position={[Math.cos(angle) * 0.22, 0.05, Math.sin(angle) * 0.22]} rotation={[Math.cos(angle) * 0.22, -angle, Math.sin(angle) * 0.22]} scale={[0.13, 0.48, 0.09]}>
+              <sphereGeometry args={[1, 24, 16]} />
+              <meshPhysicalMaterial color="#fffaf0" roughness={0.25} clearcoat={1} side={2} />
+            </mesh>
+          );
+        })}
+        <mesh>
+          <sphereGeometry args={[0.16, 24, 24]} />
+          <meshStandardMaterial color="#d7a84b" emissive="#b87922" emissiveIntensity={1.8} metalness={0.75} roughness={0.22} />
+        </mesh>
+        {Array.from({ length: 7 }, (_, index) => {
+          const angle = (index / 7) * Math.PI * 2;
+          return (
+            <mesh key={index} position={[Math.cos(angle) * 0.12, 0.28 + (index % 2) * 0.08, Math.sin(angle) * 0.12]} rotation={[0, -angle, 0]}>
+              <cylinderGeometry args={[0.012, 0.018, 0.42, 8]} />
+              <meshStandardMaterial color="#d6a64b" emissive="#b87922" emissiveIntensity={0.8} />
+            </mesh>
+          );
+        })}
+        <pointLight color="#ffe8b0" intensity={3.5} distance={5} />
+      </group>
+
+      {garland.map((bulb, index) => (
+        <mesh key={index} position={bulb.position}>
+          <sphereGeometry args={[0.035, 12, 12]} />
+          <meshStandardMaterial
+            ref={(material) => { if (material) garlandMaterials.current[index] = material; }}
+            color={index % 3 === 0 ? "#fff1c2" : index % 3 === 1 ? "#f5d8a0" : "#d9eee0"}
+            emissive={index % 3 === 0 ? "#ffe3a0" : index % 3 === 1 ? "#e9bd68" : "#b8e8ce"}
+            emissiveIntensity={1}
+            roughness={0.22}
+            metalness={0.15}
+          />
+        </mesh>
+      ))}
+
+      <Sparkles count={78} scale={[4.2, 5, 4.2]} size={2.8} speed={0.35} color="#fff4dc" />
     </group>
   );
 }
@@ -284,27 +317,28 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
   const [showMusicPlayer, setShowMusicPlayer] = useState(false);
+  const [isMusicEnabled, setIsMusicEnabled] = useState(false);
   const musicFrameRef = useRef(null);
   const musicActivatedRef = useRef(false);
 
-  const activateMusic = () => {
-    const frame = musicFrameRef.current;
-    if (!frame?.contentWindow) return;
-    musicActivatedRef.current = true;
-    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), 'https://www.youtube.com');
-    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [65] }), 'https://www.youtube.com');
-    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), 'https://www.youtube.com');
+  const sendMusicCommand = (func, args = []) => {
+    musicFrameRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      'https://www.youtube.com'
+    );
   };
 
-  useEffect(() => {
-    const unlock = () => activateMusic();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
-    return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
-    };
-  }, []);
+  const activateMusic = () => {
+    sendMusicCommand('unMute');
+    sendMusicCommand('setVolume', [65]);
+    sendMusicCommand('playVideo');
+  };
+
+  const deactivateMusic = () => {
+    musicActivatedRef.current = false;
+    sendMusicCommand('mute');
+    sendMusicCommand('pauseVideo');
+  };
   const [giftIdeaIndex, setGiftIdeaIndex] = useState(() => Math.floor(Math.random() * GIFT_IDEAS.length));
 
   const shuffledNames = useMemo(() => [...PARTICIPANTS].sort(() => Math.random() - 0.5), [activeModal]);
@@ -312,8 +346,23 @@ export default function App() {
 
   const toggleMusic = () => {
     playSoundEffect('click');
-    activateMusic();
-    setShowMusicPlayer((visible) => !visible);
+    setShowMusicPlayer(true);
+    if (isMusicEnabled) {
+      deactivateMusic();
+      setIsMusicEnabled(false);
+    } else {
+      musicActivatedRef.current = true;
+      setIsMusicEnabled(true);
+      activateMusic();
+    }
+  };
+
+  const closeMusicPlayer = () => {
+    setShowMusicPlayer(false);
+    if (isMusicEnabled) {
+      deactivateMusic();
+      setIsMusicEnabled(false);
+    }
   };
 
   const refreshGiftIdea = () => {
@@ -525,14 +574,15 @@ export default function App() {
       </div>
       <div className="snowfall-layer" aria-hidden="true">
         {SNOWFLAKES.map((flake) => (
-          <span key={flake.id} className="snowflake" style={{
+          <span key={flake.id} className="snow-dot" style={{
             left: `${flake.left}%`,
+            width: `${flake.size}px`,
+            height: `${flake.size}px`,
             animationDelay: `${flake.delay}s`,
             animationDuration: `${flake.duration}s`,
-            fontSize: `${flake.size}px`,
             opacity: flake.opacity,
             '--snow-drift': `${flake.drift}px`
-          }}>❄</span>
+          }} />
         ))}
       </div>
 
@@ -560,21 +610,21 @@ export default function App() {
           <button
             onClick={toggleMusic}
             className="text-amber-300 hover:text-white transition transform hover:scale-110"
-            title={showMusicPlayer ? "Закрити плеєр" : "Увімкнути Wham! - Last Christmas"}
-            aria-label={showMusicPlayer ? "Закрити музичний плеєр" : "Відкрити музичний плеєр"}
+            title={isMusicEnabled ? "Вимкнути звук" : "Увімкнути звук"}
+            aria-label={isMusicEnabled ? "Вимкнути музику" : "Увімкнути музику"}
           >
-            {showMusicPlayer ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
+            {isMusicEnabled ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
           <div className={`absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl transition-all duration-300 ${showMusicPlayer ? 'visible opacity-100 translate-y-0' : 'invisible opacity-0 -translate-y-2 pointer-events-none'}`}>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold tracking-wide text-amber-200">WHAM! · LAST CHRISTMAS</span>
-                <button onClick={() => setShowMusicPlayer(false)} className="text-emerald-300 hover:text-white" aria-label="Закрити"><X className="w-4 h-4" /></button>
+                <button onClick={closeMusicPlayer} className="text-emerald-300 hover:text-white" aria-label="Закрити плеєр"><X className="w-4 h-4" /></button>
               </div>
               <div className="aspect-video overflow-hidden rounded-xl bg-black">
                 <iframe
                   title="Wham! - Last Christmas (Official Video)"
                   ref={musicFrameRef}
-                  onLoad={() => { if (musicActivatedRef.current) activateMusic(); }}
+                  onLoad={() => { if (musicActivatedRef.current) window.setTimeout(activateMusic, 250); }}
                   src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1"
                   className="h-full w-full"
                   allow="autoplay; encrypted-media; picture-in-picture"
@@ -582,7 +632,7 @@ export default function App() {
                   allowFullScreen
                 />
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">Музика стартує автоматично без звуку, а після першої взаємодії вмикається зі звуком. Гучність можна змінити в плеєрі.</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">{isMusicEnabled ? "Музика відтворюється. Натисніть іконку гучності, щоб вимкнути звук." : "Музику вимкнено. Натисніть іконку гучності, щоб увімкнути її. Панель можна закрити кнопкою ×."}</p>
           </div>
         </div>
       </header>
