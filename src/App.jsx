@@ -447,6 +447,7 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
   const [isMusicEnabled, setIsMusicEnabled] = useState(true);
+  const [showMusicHint, setShowMusicHint] = useState(true);
   const musicFrameRef = useRef(null);
 
   const sendMusicCommand = (func, args = []) => {
@@ -471,6 +472,7 @@ export default function App() {
   const shuffledSymbols = useMemo(() => [...SYMBOLS_DATA].sort(() => Math.random() - 0.5), [findStep]);
 
   const toggleMusic = () => {
+    setShowMusicHint(false);
     playSoundEffect('click');
     if (isMusicEnabled) {
       muteMusic();
@@ -712,13 +714,21 @@ export default function App() {
           <span className="hidden sm:inline text-xs text-emerald-100 font-medium">Last Christmas</span>
           <button
             onClick={toggleMusic}
-            className="text-amber-300 hover:text-white transition transform hover:scale-110"
+            className="relative z-10 text-amber-300 hover:text-white transition transform hover:scale-110"
             title={isMusicEnabled ? "Вимкнути звук" : "Увімкнути звук"}
             aria-label={isMusicEnabled ? "Вимкнути музику" : "Увімкнути музику"}
           >
             {isMusicEnabled ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
-
+          {showMusicHint && (
+            <div
+              role="status"
+              className="absolute right-0 top-full z-30 mt-3 w-56 rounded-xl border border-amber-300/45 bg-[#09251a]/95 px-3 py-2.5 text-center text-xs font-medium leading-relaxed text-amber-100 shadow-[0_10px_35px_rgba(0,0,0,0.5)] backdrop-blur-xl animate-fade-in"
+            >
+              <span className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-amber-300/45 bg-[#09251a]" />
+              <span className="relative">Натисни на іконку, щоб увімкнути звук 🎵</span>
+            </div>
+          )}
         </div>
         <iframe
           title="Фонова музика Last Christmas"
