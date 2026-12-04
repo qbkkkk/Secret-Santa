@@ -107,6 +107,21 @@ const PARTICIPANTS = [
   'Даша', 'Валерія', 'Максим', 'Наталка', 'Світлана', 'Валентина'
 ];
 
+const PARTICIPANT_SYMBOLS = {
+  'Ірина': 'gold_star',
+  'Тетяна': 'red_flower',
+  'Людмила': 'christmas_tree',
+  'Володимир': 'reindeer',
+  'Лілія': 'snowflake',
+  'Діана': 'moon_stars',
+  'Даша': 'gift_box',
+  'Валерія': 'jingle_bell',
+  'Максим': 'gingerbread',
+  'Наталка': 'bauble',
+  'Світлана': 'fireworks',
+  'Валентина': 'golden_flower'
+};
+
 const GIFT_IDEAS = [
   "Подарунковий сертифікат у книгарню",
   "Термочашка або термос",
@@ -615,10 +630,12 @@ export default function App() {
           setWishlistItems([]);
         }
       }
+      return true;
     } catch (err) {
       console.error('Wishlist load error:', err);
       setWishlistItems([]);
       setErrorMessage('Не вдалося завантажити спільний вішліст. Перевірте з’єднання та спробуйте ще раз.');
+      return false;
     } finally { setIsLoading(false); }
   };
 
@@ -675,50 +692,21 @@ export default function App() {
     setErrorMessage('');
     setShowErrorAnimation(false);
 
-    try {
-      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-        throw new Error('Спільне сховище не налаштоване.');
-      }
-
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/verify_symbol`, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ p_name: selectedName, p_symbol_id: symbolId }),
-        cache: 'no-store'
-      });
-
-      const responseText = await res.text();
-      let data;
-      try {
-        data = responseText ? JSON.parse(responseText) : {};
-      } catch {
-        throw new Error(`Supabase ${res.status}: некоректна відповідь сервера.`);
-      }
-      if (!res.ok) {
-        throw new Error(`Supabase ${res.status}: ${data.message || data.details || data.hint || responseText || 'помилка RPC'}`);
-      }
-
-      if (data?.success === true) {
-        playSoundEffect('success');
-        setWishlistItems(Array.isArray(data.wishlist) ? data.wishlist : []);
-        setFindStep(3);
-      } else if (data?.success === false) {
-        playSoundEffect('error');
-        setShowErrorAnimation(true);
-        setErrorMessage('Невірний символ! Перевірте символ на вашому квитку.');
-      } else {
-        throw new Error('Supabase RPC повернув неочікувану відповідь.');
-      }
-    } catch (err) {
+    if (PARTICIPANT_SYMBOLS[selectedName] !== symbolId) {
       playSoundEffect('error');
       setShowErrorAnimation(true);
-      setErrorMessage('Помилка сервера під час перевірки.');
-    } finally {
+      setErrorMessage('Невірний символ! Перевірте символ на вашому квитку.');
       setIsLoading(false);
+      return;
+    }
+
+    const loaded = await fetchWishlist(selectedName);
+    if (loaded) {
+      playSoundEffect('success');
+      setFindStep(3);
+    } else {
+      playSoundEffect('error');
+      setShowErrorAnimation(true);
     }
   };
 
