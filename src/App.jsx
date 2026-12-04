@@ -579,83 +579,74 @@ export default function App() {
   const fetchWishlist = async (name) => {
     setIsLoading(true);
     setErrorMessage('');
-    try {
-      if (!SUPABASE_URL) {
-        const local = localStorage.getItem(`wishlist_${name}`);
-        setWishlistItems(local ? JSON.parse(local) : []);
-        setIsLoading(false);
-        return;
-      }
-
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/wishlists?participant_name=eq.${encodeURIComponent(name)}`, {
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      const data = await res.json();
-      if (data && data.length > 0) {
-        setWishlistItems(data[0].items || []);
-      } else {
-        setWishlistItems([]);
-      }
-    } catch (err) {
-      console.error(err);
-      setErrorMessage('Помилка завантаження даних.');
-    } finally {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      setWishlistItems([]);
+      setErrorMessage('Спільне сховище не налаштоване. Зверніться до організатора — не додавайте побажання, доки синхронізацію не відновлено.');
       setIsLoading(false);
+      return;
     }
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/wishlists?select=items&participant_name=eq.${encodeURIComponent(name)}&limit=1`, {
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` },
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
+      const data = await res.json();
+      setWishlistItems(data?.[0]?.items || []);
+    } catch (err) {
+      console.error('Wishlist load error:', err);
+      setWishlistItems([]);
+      setErrorMessage('Не вдалося завантажити спільний вішліст. Перевірте з’єднання та спробуйте ще раз.');
+    } finally { setIsLoading(false); }
   };
 
   const saveWishlist = async (updatedItems) => {
-    setWishlistItems(updatedItems);
-    if (!SUPABASE_URL) {
-      localStorage.setItem(`wishlist_${selectedName}`, JSON.stringify(updatedItems));
-      return;
+    setErrorMessage('');
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      setErrorMessage('Вішліст не збережено: спільне сховище не налаштоване. Зверніться до організатора.');
+      return false;
     }
-
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/wishlists`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/wishlists?on_conflict=participant_name`, {
         method: 'POST',
         headers: {
           'apikey': SUPABASE_ANON_KEY,
           'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
           'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates'
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
         },
-        body: JSON.stringify({
-          participant_name: selectedName,
-          items: updatedItems,
-          updated_at: new Date().toISOString()
-        })
+        body: JSON.stringify({ participant_name: selectedName, items: updatedItems, updated_at: new Date().toISOString() })
       });
+      if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
+      setWishlistItems(updatedItems);
+      return true;
     } catch (err) {
-      console.error('Save error:', err);
+      console.error('Wishlist save error:', err);
+      setErrorMessage('Не вдалося зберегти вішліст у спільній базі. Зміни не збережені — перевірте інтернет і повторіть спробу.');
+      return false;
     }
   };
-
-  const handleAddItem = (e) => {
+  const handleAddItem = async (e) => {
     e.preventDefault();
-    if (!newItemText.trim()) return;
+    if (!newItemText.trim() || isLoading) return;
     playSoundEffect('click');
     const newItem = {
-      id: Date.now().toString(),
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       text: newItemText.trim(),
       link: newItemLink.trim(),
       priority: newItemPriority
     };
     const updated = [...wishlistItems, newItem];
-    saveWishlist(updated);
-    setNewItemText('');
-    setNewItemLink('');
+    const saved = await saveWishlist(updated);
+    if (saved) { setNewItemText(''); setNewItemLink(''); }
   };
 
-  const handleRemoveItem = (id) => {
+  const handleRemoveItem = async (id) => {
+    if (isLoading) return;
     playSoundEffect('click');
     const updated = wishlistItems.filter(item => item.id !== id);
-    saveWishlist(updated);
+    await saveWishlist(updated);
   };
-
   const handleVerifySymbol = async (symbolId) => {
     setSelectedSymbolId(symbolId);
     setIsLoading(true);
@@ -663,25 +654,8 @@ export default function App() {
     setShowErrorAnimation(false);
 
     try {
-      if (!SUPABASE_URL) {
-        const localValidationMap = {
-          'Ірина': 'gold_star', 'Тетяна': 'red_flower', 'Людмила': 'christmas_tree',
-          'Володимир': 'reindeer', 'Лілія': 'snowflake', 'Діана': 'moon_stars',
-          'Даша': 'gift_box', 'Валерія': 'jingle_bell', 'Максим': 'gingerbread',
-          'Наталка': 'bauble', 'Світлана': 'fireworks', 'Валентина': 'golden_flower'
-        };
-
-        if (localValidationMap[selectedName] === symbolId) {
-          playSoundEffect('success');
-          await fetchWishlist(selectedName);
-          setFindStep(3);
-        } else {
-          playSoundEffect('error');
-          setShowErrorAnimation(true);
-          setErrorMessage('Символ не відповідає обраному учасникові!');
-        }
-        setIsLoading(false);
-        return;
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        throw new Error('Спільне сховище не налаштоване.');
       }
 
       const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-symbol`, {
