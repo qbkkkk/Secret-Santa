@@ -178,6 +178,122 @@ const GIFT_IDEAS = [
   "Підписка на сервіс або застосунок"
 ];
 
+function SnowParticles({ count = 260, reducedMotion = false }) {
+  const pointsRef = useRef();
+  const pointerRef = useRef({ x: 0, y: 0, active: false });
+
+  const { positions, speeds, velocities } = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const spd = new Float32Array(count);
+    const velocity = new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i += 1) {
+      const i3 = i * 3;
+      pos[i3] = (Math.random() - 0.5) * 10;
+      pos[i3 + 1] = Math.random() * 8 - 2;
+      pos[i3 + 2] = (Math.random() - 0.5) * 8;
+      spd[i] = 0.25 + Math.random() * 0.55;
+    }
+
+    return { positions: pos, speeds: spd, velocities: velocity };
+  }, [count]);
+
+  useEffect(() => {
+    const handlePointerMove = (event) => {
+      pointerRef.current.x = (event.clientX / window.innerWidth - 0.5) * 9;
+      pointerRef.current.y = (0.5 - event.clientY / window.innerHeight) * 5;
+      pointerRef.current.active = true;
+    };
+    const handlePointerLeave = () => {
+      pointerRef.current.active = false;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerleave', handlePointerLeave);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerleave', handlePointerLeave);
+    };
+  }, []);
+
+  useFrame((state, delta) => {
+    if (!pointsRef.current || reducedMotion) return;
+
+    const attr = pointsRef.current.geometry.attributes.position;
+    const t = state.clock.getElapsedTime();
+    const pointer = pointerRef.current;
+    const frameDelta = Math.min(delta, 0.04);
+
+    for (let i = 0; i < count; i += 1) {
+      const i3 = i * 3;
+      let x = attr.array[i3];
+      let y = attr.array[i3 + 1];
+      let z = attr.array[i3 + 2];
+
+      // Natural snowfall and gentle sideways drift.
+      y -= speeds[i] * frameDelta * 1.4;
+      x += Math.sin(t * 0.6 + i) * frameDelta * 0.12;
+
+      // The cursor creates a soft force field that pushes nearby snow aside.
+      if (pointer.active) {
+        const dx = x - pointer.x;
+        const dy = y - pointer.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const radius = 1.35;
+
+        if (distance < radius && distance > 0.001) {
+          const force = (1 - distance / radius) * frameDelta * 5.5;
+          velocities[i3] += (dx / distance) * force;
+          velocities[i3 + 1] += (dy / distance) * force;
+          velocities[i3 + 2] += ((i % 2 === 0 ? 1 : -1) * force * 0.35);
+        }
+      }
+
+      // Smoothly damp the cursor impulse so flakes drift naturally back.
+      velocities[i3] *= 0.94;
+      velocities[i3 + 1] *= 0.94;
+      velocities[i3 + 2] *= 0.92;
+      x += velocities[i3];
+      y += velocities[i3 + 1];
+      z += velocities[i3 + 2];
+
+      if (y < -3.5) {
+        y = 4.5;
+        x = (Math.random() - 0.5) * 10;
+        z = (Math.random() - 0.5) * 8;
+        velocities[i3] = 0;
+        velocities[i3 + 1] = 0;
+        velocities[i3 + 2] = 0;
+      }
+
+      attr.array[i3] = x;
+      attr.array[i3 + 1] = y;
+      attr.array[i3 + 2] = z;
+    }
+
+    attr.needsUpdate = true;
+  });
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={count}
+          array={positions}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#fef9c3"
+        size={0.055}
+        transparent
+        opacity={0.75}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
 function AnimatedChristmasTree() {
   const treeRef = useRef();
   const garlandMaterials = useRef([]);
@@ -318,6 +434,7 @@ function AnimatedChristmasTree() {
 }
 
 export default function App() {
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [activeModal, setActiveModal] = useState(null);
   const [findStep, setFindStep] = useState(1);
   const [selectedName, setSelectedName] = useState('');
@@ -329,7 +446,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
-  const [isMusicEnabled, setIsMusicEnabled] = useState(false);
+  const [isMusicEnabled, setIsMusicEnabled] = useState(true);
   const musicFrameRef = useRef(null);
 
   const sendMusicCommand = (func, args = []) => {
@@ -566,6 +683,7 @@ export default function App() {
           <pointLight position={[10, 10, 10]} intensity={1.5} color="#fef08a" />
           <directionalLight position={[-5, 5, 5]} intensity={0.8} color="#10b981" />
           <Suspense fallback={null}>
+            <SnowParticles reducedMotion={reducedMotion} />
             <AnimatedChristmasTree />
           </Suspense>
         </Canvas>
@@ -605,8 +723,9 @@ export default function App() {
         <iframe
           title="Фонова музика Last Christmas"
           ref={musicFrameRef}
-          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1"
+          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=0&controls=0&rel=0&playsinline=1&enablejsapi=1"
           allow="autoplay; encrypted-media"
+          onLoad={activateMusic}
           aria-hidden="true"
           tabIndex={-1}
           style={{ position: 'fixed', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none', left: '-2px', bottom: '-2px' }}
