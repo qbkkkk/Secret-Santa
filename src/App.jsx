@@ -198,15 +198,15 @@ function AnimatedChristmasTree() {
   }, []);
 
   const layers = useMemo(() => [
-    { y: -0.55, radius: 1.28, height: 1.28, color: "#dce8dc", rotation: 0.12 },
-    { y: 0.12, radius: 1.04, height: 1.22, color: "#f8f4e9", rotation: 0.38 },
-    { y: 0.78, radius: 0.78, height: 1.12, color: "#dce8dc", rotation: 0.08 },
-    { y: 1.38, radius: 0.54, height: 0.98, color: "#f8f4e9", rotation: 0.42 },
-    { y: 1.9, radius: 0.31, height: 0.82, color: "#dce8dc", rotation: 0.16 }
+    { y: -0.55, radius: 1.28, height: 1.28, color: "#075b3b", rotation: 0.12 },
+    { y: 0.12, radius: 1.04, height: 1.22, color: "#0b7549", rotation: 0.38 },
+    { y: 0.78, radius: 0.78, height: 1.12, color: "#087044", rotation: 0.08 },
+    { y: 1.38, radius: 0.54, height: 0.98, color: "#15945c", rotation: 0.42 },
+    { y: 1.9, radius: 0.31, height: 0.82, color: "#0b603e", rotation: 0.16 }
   ], []);
 
-  const garland = useMemo(() => Array.from({ length: 54 }, (_, index) => {
-    const progress = index / 53;
+  const garland = useMemo(() => Array.from({ length: 72 }, (_, index) => {
+    const progress = index / 71;
     const angle = progress * Math.PI * 2 * 4.8;
     const y = -1.05 + progress * 3.35;
     const radius = 1.12 - progress * 0.88;
@@ -216,14 +216,14 @@ function AnimatedChristmasTree() {
     };
   }), []);
 
-  const ornaments = useMemo(() => Array.from({ length: 18 }, (_, index) => {
-    const progress = (index + 0.5) / 18;
+  const ornaments = useMemo(() => Array.from({ length: 30 }, (_, index) => {
+    const progress = (index + 0.5) / 30;
     const angle = index * 2.399;
     const y = -0.82 + progress * 2.75;
     const radius = 1.04 - progress * 0.78;
     return {
       position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
-      color: index % 3 === 0 ? "#d4a64e" : index % 3 === 1 ? "#fffaf0" : "#a9c4b1"
+      color: index % 3 === 0 ? "#f0c66e" : index % 3 === 1 ? "#fff4d6" : "#b8e3c7"
     };
   }), []);
 
@@ -249,7 +249,7 @@ function AnimatedChristmasTree() {
     <group ref={treeRef} position={[0, -0.82, 0]}>
       <mesh position={[0, -1.18, 0]}>
         <cylinderGeometry args={[0.075, 0.13, 1.15, 7]} />
-        <meshStandardMaterial color="#526d59" flatShading roughness={1} />
+        <meshStandardMaterial color="#704a2b" flatShading roughness={1} />
       </mesh>
 
       {layers.map((layer, index) => (
@@ -262,12 +262,12 @@ function AnimatedChristmasTree() {
               roughness={0.92}
               metalness={0.02}
               emissive={layer.color}
-              emissiveIntensity={0.035}
+              emissiveIntensity={0.12}
             />
           </mesh>
           <mesh position={[0, -layer.height * 0.22, 0]} scale={[1.025, 0.94, 1.025]}>
             <coneGeometry args={[layer.radius, layer.height, 7, 1]} />
-            <meshBasicMaterial color="#b9975c" wireframe transparent opacity={0.12} />
+            <meshBasicMaterial color="#b9975c" wireframe transparent opacity={0.24} />
           </mesh>
         </group>
       ))}
@@ -292,8 +292,8 @@ function AnimatedChristmasTree() {
           <meshStandardMaterial
             color={ornament.color}
             emissive={ornament.color}
-            emissiveIntensity={0.28}
-            metalness={0.25}
+            emissiveIntensity={0.42}
+            metalness={0.32}
             roughness={0.42}
             flatShading
           />
@@ -312,7 +312,7 @@ function AnimatedChristmasTree() {
         <pointLight color="#f5dfb1" intensity={2.2} distance={4} />
       </group>
 
-      <Sparkles count={58} scale={[3.8, 4.8, 3.8]} size={2.2} speed={0.28} color="#f5ead3" />
+      <Sparkles count={88} scale={[3.8, 4.8, 3.8]} size={2.5} speed={0.32} color="#f5ead3" />
     </group>
   );
 }
