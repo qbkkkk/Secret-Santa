@@ -102,16 +102,6 @@ const SYMBOLS_DATA = [
   )}
 ];
 
-const SNOWFLAKES = Array.from({ length: 88 }, (_, index) => ({
-  id: index,
-  left: (index * 37.7 + Math.random() * 18) % 100,
-  delay: Math.random() * -28,
-  duration: 15 + Math.random() * 22,
-  size: 1.5 + Math.random() * 2.8,
-  drift: -55 + Math.random() * 110,
-  opacity: 0.35 + Math.random() * 0.6
-}));
-
 const PARTICIPANTS = [
   'Ірина', 'Тетяна', 'Людмила', 'Володимир', 'Лілія', 'Діана',
   'Даша', 'Валерія', 'Максим', 'Наталка', 'Світлана', 'Валентина'
@@ -191,17 +181,32 @@ const GIFT_IDEAS = [
 function AnimatedChristmasTree() {
   const treeRef = useRef();
   const garlandMaterials = useRef([]);
+  const cursorRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handlePointerMove = (event) => {
+      cursorRef.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      cursorRef.current.y = (event.clientY / window.innerHeight) * 2 - 1;
+    };
+    const resetPointer = () => { cursorRef.current = { x: 0, y: 0 }; };
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerleave', resetPointer);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerleave', resetPointer);
+    };
+  }, []);
 
   const layers = useMemo(() => [
-    { y: -0.55, radius: 1.28, height: 1.28, color: "#dce8dc", rotation: 0.12 },
-    { y: 0.12, radius: 1.04, height: 1.22, color: "#f8f4e9", rotation: 0.38 },
-    { y: 0.78, radius: 0.78, height: 1.12, color: "#dce8dc", rotation: 0.08 },
-    { y: 1.38, radius: 0.54, height: 0.98, color: "#f8f4e9", rotation: 0.42 },
-    { y: 1.9, radius: 0.31, height: 0.82, color: "#dce8dc", rotation: 0.16 }
+    { y: -0.55, radius: 1.28, height: 1.28, color: "#075b3b", rotation: 0.12 },
+    { y: 0.12, radius: 1.04, height: 1.22, color: "#0b7549", rotation: 0.38 },
+    { y: 0.78, radius: 0.78, height: 1.12, color: "#087044", rotation: 0.08 },
+    { y: 1.38, radius: 0.54, height: 0.98, color: "#15945c", rotation: 0.42 },
+    { y: 1.9, radius: 0.31, height: 0.82, color: "#0b603e", rotation: 0.16 }
   ], []);
 
-  const garland = useMemo(() => Array.from({ length: 54 }, (_, index) => {
-    const progress = index / 53;
+  const garland = useMemo(() => Array.from({ length: 72 }, (_, index) => {
+    const progress = index / 71;
     const angle = progress * Math.PI * 2 * 4.8;
     const y = -1.05 + progress * 3.35;
     const radius = 1.12 - progress * 0.88;
@@ -211,22 +216,27 @@ function AnimatedChristmasTree() {
     };
   }), []);
 
-  const ornaments = useMemo(() => Array.from({ length: 18 }, (_, index) => {
-    const progress = (index + 0.5) / 18;
+  const ornaments = useMemo(() => Array.from({ length: 30 }, (_, index) => {
+    const progress = (index + 0.5) / 30;
     const angle = index * 2.399;
     const y = -0.82 + progress * 2.75;
     const radius = 1.04 - progress * 0.78;
     return {
       position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
-      color: index % 3 === 0 ? "#d4a64e" : index % 3 === 1 ? "#fffaf0" : "#a9c4b1"
+      color: index % 3 === 0 ? "#f0c66e" : index % 3 === 1 ? "#fff4d6" : "#b8e3c7"
     };
   }), []);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
     if (treeRef.current) {
-      treeRef.current.rotation.y = t * 0.2;
-      treeRef.current.position.y = Math.sin(t * 0.42) * 0.055 - 0.82;
+      const cursor = cursorRef.current;
+      const targetTiltX = cursor.y * -0.12;
+      const targetTiltZ = cursor.x * -0.16;
+      treeRef.current.rotation.x += (targetTiltX - treeRef.current.rotation.x) * Math.min(1, delta * 2.8);
+      treeRef.current.rotation.z += (targetTiltZ - treeRef.current.rotation.z) * Math.min(1, delta * 2.8);
+      treeRef.current.rotation.y = t * 0.2 + cursor.x * 0.12;
+      treeRef.current.position.y = Math.sin(t * 0.42) * 0.055 - 0.82 + cursor.y * -0.025;
     }
     garlandMaterials.current.forEach((material, index) => {
       if (material) {
@@ -239,7 +249,7 @@ function AnimatedChristmasTree() {
     <group ref={treeRef} position={[0, -0.82, 0]}>
       <mesh position={[0, -1.18, 0]}>
         <cylinderGeometry args={[0.075, 0.13, 1.15, 7]} />
-        <meshStandardMaterial color="#526d59" flatShading roughness={1} />
+        <meshStandardMaterial color="#704a2b" flatShading roughness={1} />
       </mesh>
 
       {layers.map((layer, index) => (
@@ -252,12 +262,12 @@ function AnimatedChristmasTree() {
               roughness={0.92}
               metalness={0.02}
               emissive={layer.color}
-              emissiveIntensity={0.035}
+              emissiveIntensity={0.12}
             />
           </mesh>
           <mesh position={[0, -layer.height * 0.22, 0]} scale={[1.025, 0.94, 1.025]}>
             <coneGeometry args={[layer.radius, layer.height, 7, 1]} />
-            <meshBasicMaterial color="#b9975c" wireframe transparent opacity={0.12} />
+            <meshBasicMaterial color="#b9975c" wireframe transparent opacity={0.24} />
           </mesh>
         </group>
       ))}
@@ -282,8 +292,8 @@ function AnimatedChristmasTree() {
           <meshStandardMaterial
             color={ornament.color}
             emissive={ornament.color}
-            emissiveIntensity={0.28}
-            metalness={0.25}
+            emissiveIntensity={0.42}
+            metalness={0.32}
             roughness={0.42}
             flatShading
           />
@@ -302,7 +312,7 @@ function AnimatedChristmasTree() {
         <pointLight color="#f5dfb1" intensity={2.2} distance={4} />
       </group>
 
-      <Sparkles count={58} scale={[3.8, 4.8, 3.8]} size={2.2} speed={0.28} color="#f5ead3" />
+      <Sparkles count={88} scale={[3.8, 4.8, 3.8]} size={2.5} speed={0.32} color="#f5ead3" />
     </group>
   );
 }
@@ -319,10 +329,8 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
-  const [showMusicPlayer, setShowMusicPlayer] = useState(false);
   const [isMusicEnabled, setIsMusicEnabled] = useState(false);
   const musicFrameRef = useRef(null);
-  const musicActivatedRef = useRef(false);
 
   const sendMusicCommand = (func, args = []) => {
     musicFrameRef.current?.contentWindow?.postMessage(
@@ -337,10 +345,8 @@ export default function App() {
     sendMusicCommand('playVideo');
   };
 
-  const deactivateMusic = () => {
-    musicActivatedRef.current = false;
+  const muteMusic = () => {
     sendMusicCommand('mute');
-    sendMusicCommand('pauseVideo');
   };
   const [giftIdeaIndex, setGiftIdeaIndex] = useState(() => Math.floor(Math.random() * GIFT_IDEAS.length));
 
@@ -349,22 +355,12 @@ export default function App() {
 
   const toggleMusic = () => {
     playSoundEffect('click');
-    setShowMusicPlayer(true);
     if (isMusicEnabled) {
-      deactivateMusic();
+      muteMusic();
       setIsMusicEnabled(false);
     } else {
-      musicActivatedRef.current = true;
       setIsMusicEnabled(true);
       activateMusic();
-    }
-  };
-
-  const closeMusicPlayer = () => {
-    setShowMusicPlayer(false);
-    if (isMusicEnabled) {
-      deactivateMusic();
-      setIsMusicEnabled(false);
     }
   };
 
@@ -575,20 +571,6 @@ export default function App() {
         </Canvas>
         <div className="absolute inset-0 bg-gradient-to-t from-[#06140e]/95 via-[#06140e]/15 to-[#06140e]/80" />
       </div>
-      <div className="snowfall-layer" aria-hidden="true">
-        {SNOWFLAKES.map((flake) => (
-          <span key={flake.id} className="snow-dot" style={{
-            left: `${flake.left}%`,
-            width: `${flake.size}px`,
-            height: `${flake.size}px`,
-            animationDelay: `${flake.delay}s`,
-            animationDuration: `${flake.duration}s`,
-            opacity: flake.opacity,
-            '--snow-drift': `${flake.drift}px`
-          }} />
-        ))}
-      </div>
-
       <header className="relative z-10 container mx-auto px-4 py-5 md:py-6 flex items-center justify-between border-b border-amber-300/10 backdrop-blur-xl bg-[#04110c]/55">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
@@ -618,26 +600,17 @@ export default function App() {
           >
             {isMusicEnabled ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
-          <div className={`absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl transition-all duration-300 ${showMusicPlayer ? 'visible opacity-100 translate-y-0' : 'invisible opacity-0 -translate-y-2 pointer-events-none'}`}>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold tracking-wide text-amber-200">WHAM! · LAST CHRISTMAS</span>
-                <button onClick={closeMusicPlayer} className="text-emerald-300 hover:text-white" aria-label="Закрити плеєр"><X className="w-4 h-4" /></button>
-              </div>
-              <div className="aspect-video overflow-hidden rounded-xl bg-black">
-                <iframe
-                  title="Wham! - Last Christmas (Official Video)"
-                  ref={musicFrameRef}
-                  onLoad={() => { if (musicActivatedRef.current) window.setTimeout(() => { if (musicActivatedRef.current) activateMusic(); }, 250); }}
-                  src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1"
-                  className="h-full w-full"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">{isMusicEnabled ? "Музика відтворюється. Натисніть іконку гучності, щоб вимкнути звук." : "Музику вимкнено. Натисніть іконку гучності, щоб увімкнути її. Панель можна закрити кнопкою ×."}</p>
-          </div>
+
         </div>
+        <iframe
+          title="Фонова музика Last Christmas"
+          ref={musicFrameRef}
+          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1"
+          allow="autoplay; encrypted-media"
+          aria-hidden="true"
+          tabIndex={-1}
+          style={{ position: 'fixed', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none', left: '-2px', bottom: '-2px' }}
+        />
       </header>
 
       <main className="relative z-10 container mx-auto px-4 py-12 md:py-20 flex flex-col items-center text-center">
