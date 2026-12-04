@@ -102,16 +102,6 @@ const SYMBOLS_DATA = [
   )}
 ];
 
-const SNOWFLAKES = Array.from({ length: 88 }, (_, index) => ({
-  id: index,
-  left: (index * 37.7 + Math.random() * 18) % 100,
-  delay: Math.random() * -28,
-  duration: 15 + Math.random() * 22,
-  size: 1.5 + Math.random() * 2.8,
-  drift: -55 + Math.random() * 110,
-  opacity: 0.35 + Math.random() * 0.6
-}));
-
 const PARTICIPANTS = [
   'Ірина', 'Тетяна', 'Людмила', 'Володимир', 'Лілія', 'Діана',
   'Даша', 'Валерія', 'Максим', 'Наталка', 'Світлана', 'Валентина'
@@ -361,11 +351,10 @@ export default function App() {
   };
 
   const closeMusicPlayer = () => {
+    // Stop playback and unmount the iframe so it cannot keep playing in the background.
+    deactivateMusic();
+    setIsMusicEnabled(false);
     setShowMusicPlayer(false);
-    if (isMusicEnabled) {
-      deactivateMusic();
-      setIsMusicEnabled(false);
-    }
   };
 
   const refreshGiftIdea = () => {
@@ -575,20 +564,6 @@ export default function App() {
         </Canvas>
         <div className="absolute inset-0 bg-gradient-to-t from-[#06140e]/95 via-[#06140e]/15 to-[#06140e]/80" />
       </div>
-      <div className="snowfall-layer" aria-hidden="true">
-        {SNOWFLAKES.map((flake) => (
-          <span key={flake.id} className="snow-dot" style={{
-            left: `${flake.left}%`,
-            width: `${flake.size}px`,
-            height: `${flake.size}px`,
-            animationDelay: `${flake.delay}s`,
-            animationDuration: `${flake.duration}s`,
-            opacity: flake.opacity,
-            '--snow-drift': `${flake.drift}px`
-          }} />
-        ))}
-      </div>
-
       <header className="relative z-10 container mx-auto px-4 py-5 md:py-6 flex items-center justify-between border-b border-amber-300/10 backdrop-blur-xl bg-[#04110c]/55">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
@@ -618,7 +593,7 @@ export default function App() {
           >
             {isMusicEnabled ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
-          <div className={`absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl transition-all duration-300 ${showMusicPlayer ? 'visible opacity-100 translate-y-0' : 'invisible opacity-0 -translate-y-2 pointer-events-none'}`}>
+          {showMusicPlayer && <div className="absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold tracking-wide text-amber-200">WHAM! · LAST CHRISTMAS</span>
                 <button onClick={closeMusicPlayer} className="text-emerald-300 hover:text-white" aria-label="Закрити плеєр"><X className="w-4 h-4" /></button>
@@ -636,7 +611,7 @@ export default function App() {
                 />
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">{isMusicEnabled ? "Музика відтворюється. Натисніть іконку гучності, щоб вимкнути звук." : "Музику вимкнено. Натисніть іконку гучності, щоб увімкнути її. Панель можна закрити кнопкою ×."}</p>
-          </div>
+          </div>}
         </div>
       </header>
 
