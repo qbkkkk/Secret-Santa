@@ -790,13 +790,15 @@ export default function App() {
           Магічний простір подарунків
         </div>
 
-        <h1 className="hero-title text-4xl md:text-6xl lg:text-7xl font-serif font-bold tracking-tight text-slate-100 max-w-4xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-          Таємний Санта <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 bg-clip-text text-transparent">Interdesign</span>
-        </h1>
+        <div className="hero-copy">
+          <h1 className="hero-title text-4xl md:text-6xl lg:text-7xl font-serif font-bold tracking-tight text-slate-100 max-w-4xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+            Таємний Санта <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 bg-clip-text text-transparent">Interdesign</span>
+          </h1>
 
-        <p className="mt-4 text-base md:text-lg text-emerald-200/80 max-w-2xl font-light">
-          Паперове жеребкування вже відбулося. Залиште свої новорічні бажання або таємно дізнайтеся, що хоче отримати ваш колега!
-        </p>
+          <p className="mt-4 text-base md:text-lg text-emerald-50 max-w-2xl font-medium leading-relaxed">
+            Паперове жеребкування вже відбулося. Залиште свої новорічні бажання або таємно дізнайтеся, що хоче отримати ваш колега!
+          </p>
+        </div>
 
         <div className="mt-10 flex flex-col sm:flex-row gap-5 w-full max-w-md justify-center">
           <button

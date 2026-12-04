@@ -136,3 +136,46 @@ body {
   0%, 100% { opacity: .72; filter: drop-shadow(0 0 4px rgba(255, 224, 157, .38)); }
   50% { opacity: 1; filter: drop-shadow(0 0 11px rgba(255, 224, 157, .82)); }
 }
+
+
+/* Readable hero copy over the animated Christmas tree */
+.hero-copy {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 62rem);
+  padding: clamp(1.15rem, 3vw, 2rem) clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid rgba(224, 190, 119, 0.2);
+  border-radius: 1.6rem;
+  background:
+    linear-gradient(110deg, rgba(2, 12, 8, 0.78), rgba(3, 17, 12, 0.58) 58%, rgba(2, 12, 8, 0.72));
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 244, 214, 0.06);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 0%, rgba(214, 180, 106, 0.09), transparent 68%);
+  pointer-events: none;
+}
+
+.hero-copy .hero-title {
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9), 0 10px 35px rgba(0, 0, 0, 0.72);
+}
+
+.hero-copy p {
+  color: rgba(245, 250, 246, 0.96);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+
+@media (max-width: 640px) {
+  .hero-copy {
+    border-radius: 1.2rem;
+    padding: 1.1rem 0.9rem;
+    background: rgba(2, 12, 8, 0.76);
+  }
+}
