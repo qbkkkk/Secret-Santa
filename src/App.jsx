@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
+import React, { useState, useRef, useMemo, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Sparkles } from '@react-three/drei';
 import {
@@ -102,14 +102,14 @@ const SYMBOLS_DATA = [
   )}
 ];
 
-const SNOWFLAKES = Array.from({ length: 76 }, (_, index) => ({
+const SNOWFLAKES = Array.from({ length: 88 }, (_, index) => ({
   id: index,
   left: (index * 37.7 + Math.random() * 18) % 100,
-  delay: Math.random() * -24,
-  duration: 12 + Math.random() * 18,
-  size: 7 + Math.random() * 13,
-  drift: -35 + Math.random() * 70,
-  opacity: 0.22 + Math.random() * 0.62
+  delay: Math.random() * -28,
+  duration: 15 + Math.random() * 22,
+  size: 1.5 + Math.random() * 2.8,
+  drift: -55 + Math.random() * 110,
+  opacity: 0.35 + Math.random() * 0.6
 }));
 
 const PARTICIPANTS = [
@@ -190,83 +190,119 @@ const GIFT_IDEAS = [
 
 function AnimatedChristmasTree() {
   const treeRef = useRef();
+  const garlandMaterials = useRef([]);
+
+  const layers = useMemo(() => [
+    { y: -0.55, radius: 1.28, height: 1.28, color: "#dce8dc", rotation: 0.12 },
+    { y: 0.12, radius: 1.04, height: 1.22, color: "#f8f4e9", rotation: 0.38 },
+    { y: 0.78, radius: 0.78, height: 1.12, color: "#dce8dc", rotation: 0.08 },
+    { y: 1.38, radius: 0.54, height: 0.98, color: "#f8f4e9", rotation: 0.42 },
+    { y: 1.9, radius: 0.31, height: 0.82, color: "#dce8dc", rotation: 0.16 }
+  ], []);
+
+  const garland = useMemo(() => Array.from({ length: 54 }, (_, index) => {
+    const progress = index / 53;
+    const angle = progress * Math.PI * 2 * 4.8;
+    const y = -1.05 + progress * 3.35;
+    const radius = 1.12 - progress * 0.88;
+    return {
+      position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
+      phase: index * 0.47
+    };
+  }), []);
+
+  const ornaments = useMemo(() => Array.from({ length: 18 }, (_, index) => {
+    const progress = (index + 0.5) / 18;
+    const angle = index * 2.399;
+    const y = -0.82 + progress * 2.75;
+    const radius = 1.04 - progress * 0.78;
+    return {
+      position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
+      color: index % 3 === 0 ? "#d4a64e" : index % 3 === 1 ? "#fffaf0" : "#a9c4b1"
+    };
+  }), []);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     if (treeRef.current) {
-      treeRef.current.rotation.y = Math.sin(t * 0.2) * 0.15;
-      treeRef.current.position.y = Math.sin(t * 0.5) * 0.1 - 1.2;
+      treeRef.current.rotation.y = t * 0.2;
+      treeRef.current.position.y = Math.sin(t * 0.42) * 0.055 - 0.82;
     }
+    garlandMaterials.current.forEach((material, index) => {
+      if (material) {
+        material.emissiveIntensity = 0.35 + (Math.sin(t * 3 + (garland[index]?.phase || 0)) + 1) * 0.95;
+      }
+    });
   });
 
-  const ornaments = useMemo(() => {
-    const items = [];
-    const colors = ['#ef4444', '#fbbf24', '#e11d48', '#f59e0b', '#ffffff'];
-    for (let i = 0; i < 45; i++) {
-      const y = (Math.random() * 3.5) - 1.5;
-      const radius = (2 - (y + 1.5) * 0.45) * 0.85;
-      const angle = Math.random() * Math.PI * 2;
-      items.push({
-        position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
-        color: colors[Math.floor(Math.random() * colors.length)],
-        size: 0.08 + Math.random() * 0.06
-      });
-    }
-    return items;
-  }, []);
-
   return (
-    <group ref={treeRef} position={[0, -1.2, 0]}>
-      <mesh position={[0, -0.6, 0]}>
-        <cylinderGeometry args={[0.2, 0.3, 1.2, 16]} />
-        <meshStandardMaterial color="#2d1810" roughness={0.9} />
+    <group ref={treeRef} position={[0, -0.82, 0]}>
+      <mesh position={[0, -1.18, 0]}>
+        <cylinderGeometry args={[0.075, 0.13, 1.15, 7]} />
+        <meshStandardMaterial color="#526d59" flatShading roughness={1} />
       </mesh>
-      <mesh position={[0, 0, 0]}>
-        <coneGeometry args={[2.2, 1.6, 32]} />
-        <meshStandardMaterial color="#064e3b" roughness={0.4} metalness={0.1} />
-      </mesh>
-      <mesh position={[0, 0.9, 0]}>
-        <coneGeometry args={[1.7, 1.4, 32]} />
-        <meshStandardMaterial color="#047857" roughness={0.4} metalness={0.1} />
-      </mesh>
-      <mesh position={[0, 1.7, 0]}>
-        <coneGeometry args={[1.2, 1.2, 32]} />
-        <meshStandardMaterial color="#059669" roughness={0.3} metalness={0.1} />
-      </mesh>
-      <mesh position={[0, 2.4, 0]}>
-        <coneGeometry args={[0.7, 1.0, 32]} />
-        <meshStandardMaterial color="#10b981" roughness={0.3} metalness={0.1} />
-      </mesh>
-      <group position={[0, 3.05, 0]}>
-        <mesh>
-          <octahedronGeometry args={[0.25, 1]} />
-          <meshStandardMaterial color="#fff4bd" emissive="#fbbf24" emissiveIntensity={2.8} metalness={0.65} roughness={0.18} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.34, 0.025, 8, 48]} />
-          <meshStandardMaterial color="#fcd34d" emissive="#f59e0b" emissiveIntensity={1.4} metalness={0.8} />
-        </mesh>
-        <pointLight color="#fbbf24" intensity={4} distance={6} />
-      </group>
-      {[[-0.55, 1.65], [0.12, 1.0], [0.72, 0.28], [1.34, -0.48]].map(([radius, y], idx) => (
-        <mesh key={idx} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[Math.abs(radius) + 0.62, 0.018, 6, 96]} />
-          <meshStandardMaterial color="#fcd34d" emissive="#d97706" emissiveIntensity={0.65} metalness={0.85} roughness={0.25} />
-        </mesh>
+
+      {layers.map((layer, index) => (
+        <group key={index} position={[0, layer.y, 0]} rotation={[0, layer.rotation, 0]}>
+          <mesh>
+            <coneGeometry args={[layer.radius, layer.height, 7, 1]} />
+            <meshStandardMaterial
+              color={layer.color}
+              flatShading
+              roughness={0.92}
+              metalness={0.02}
+              emissive={layer.color}
+              emissiveIntensity={0.035}
+            />
+          </mesh>
+          <mesh position={[0, -layer.height * 0.22, 0]} scale={[1.025, 0.94, 1.025]}>
+            <coneGeometry args={[layer.radius, layer.height, 7, 1]} />
+            <meshBasicMaterial color="#b9975c" wireframe transparent opacity={0.12} />
+          </mesh>
+        </group>
       ))}
-      {ornaments.map((item, idx) => (
-        <mesh key={idx} position={item.position}>
-          <sphereGeometry args={[item.size, 16, 16]} />
+
+      {garland.map((bulb, index) => (
+        <mesh key={index} position={bulb.position}>
+          <sphereGeometry args={[0.031, 8, 6]} />
           <meshStandardMaterial
-            color={item.color}
-            roughness={0.2}
-            metalness={0.8}
-            emissive={item.color}
-            emissiveIntensity={0.3}
+            ref={(material) => { if (material) garlandMaterials.current[index] = material; }}
+            color={index % 2 === 0 ? "#fff1c9" : "#d8bd83"}
+            emissive="#f4d89b"
+            emissiveIntensity={0.8}
+            roughness={0.35}
+            flatShading
           />
         </mesh>
       ))}
-      <Sparkles count={105} scale={[5, 5.5, 5]} size={3.5} speed={0.65} color="#fff1b8" />
+
+      {ornaments.map((ornament, index) => (
+        <mesh key={index} position={ornament.position}>
+          <octahedronGeometry args={[0.075, 0]} />
+          <meshStandardMaterial
+            color={ornament.color}
+            emissive={ornament.color}
+            emissiveIntensity={0.28}
+            metalness={0.25}
+            roughness={0.42}
+            flatShading
+          />
+        </mesh>
+      ))}
+
+      <group position={[0, 2.43, 0]}>
+        <mesh>
+          <octahedronGeometry args={[0.2, 0]} />
+          <meshStandardMaterial color="#f3d28a" emissive="#d4a64e" emissiveIntensity={1.5} flatShading />
+        </mesh>
+        <mesh rotation={[0, 0, Math.PI / 4]} scale={[1.7, 1.7, 1.7]}>
+          <octahedronGeometry args={[0.12, 0]} />
+          <meshBasicMaterial color="#fff4d8" wireframe />
+        </mesh>
+        <pointLight color="#f5dfb1" intensity={2.2} distance={4} />
+      </group>
+
+      <Sparkles count={58} scale={[3.8, 4.8, 3.8]} size={2.2} speed={0.28} color="#f5ead3" />
     </group>
   );
 }
@@ -284,27 +320,28 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
   const [showMusicPlayer, setShowMusicPlayer] = useState(false);
+  const [isMusicEnabled, setIsMusicEnabled] = useState(false);
   const musicFrameRef = useRef(null);
   const musicActivatedRef = useRef(false);
 
-  const activateMusic = () => {
-    const frame = musicFrameRef.current;
-    if (!frame?.contentWindow) return;
-    musicActivatedRef.current = true;
-    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), 'https://www.youtube.com');
-    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [65] }), 'https://www.youtube.com');
-    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), 'https://www.youtube.com');
+  const sendMusicCommand = (func, args = []) => {
+    musicFrameRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      'https://www.youtube.com'
+    );
   };
 
-  useEffect(() => {
-    const unlock = () => activateMusic();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
-    return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
-    };
-  }, []);
+  const activateMusic = () => {
+    sendMusicCommand('unMute');
+    sendMusicCommand('setVolume', [65]);
+    sendMusicCommand('playVideo');
+  };
+
+  const deactivateMusic = () => {
+    musicActivatedRef.current = false;
+    sendMusicCommand('mute');
+    sendMusicCommand('pauseVideo');
+  };
   const [giftIdeaIndex, setGiftIdeaIndex] = useState(() => Math.floor(Math.random() * GIFT_IDEAS.length));
 
   const shuffledNames = useMemo(() => [...PARTICIPANTS].sort(() => Math.random() - 0.5), [activeModal]);
@@ -312,8 +349,23 @@ export default function App() {
 
   const toggleMusic = () => {
     playSoundEffect('click');
-    activateMusic();
-    setShowMusicPlayer((visible) => !visible);
+    setShowMusicPlayer(true);
+    if (isMusicEnabled) {
+      deactivateMusic();
+      setIsMusicEnabled(false);
+    } else {
+      musicActivatedRef.current = true;
+      setIsMusicEnabled(true);
+      activateMusic();
+    }
+  };
+
+  const closeMusicPlayer = () => {
+    setShowMusicPlayer(false);
+    if (isMusicEnabled) {
+      deactivateMusic();
+      setIsMusicEnabled(false);
+    }
   };
 
   const refreshGiftIdea = () => {
@@ -525,14 +577,15 @@ export default function App() {
       </div>
       <div className="snowfall-layer" aria-hidden="true">
         {SNOWFLAKES.map((flake) => (
-          <span key={flake.id} className="snowflake" style={{
+          <span key={flake.id} className="snow-dot" style={{
             left: `${flake.left}%`,
+            width: `${flake.size}px`,
+            height: `${flake.size}px`,
             animationDelay: `${flake.delay}s`,
             animationDuration: `${flake.duration}s`,
-            fontSize: `${flake.size}px`,
             opacity: flake.opacity,
             '--snow-drift': `${flake.drift}px`
-          }}>❄</span>
+          }} />
         ))}
       </div>
 
@@ -560,21 +613,21 @@ export default function App() {
           <button
             onClick={toggleMusic}
             className="text-amber-300 hover:text-white transition transform hover:scale-110"
-            title={showMusicPlayer ? "Закрити плеєр" : "Увімкнути Wham! - Last Christmas"}
-            aria-label={showMusicPlayer ? "Закрити музичний плеєр" : "Відкрити музичний плеєр"}
+            title={isMusicEnabled ? "Вимкнути звук" : "Увімкнути звук"}
+            aria-label={isMusicEnabled ? "Вимкнути музику" : "Увімкнути музику"}
           >
-            {showMusicPlayer ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
+            {isMusicEnabled ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
           <div className={`absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl transition-all duration-300 ${showMusicPlayer ? 'visible opacity-100 translate-y-0' : 'invisible opacity-0 -translate-y-2 pointer-events-none'}`}>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold tracking-wide text-amber-200">WHAM! · LAST CHRISTMAS</span>
-                <button onClick={() => setShowMusicPlayer(false)} className="text-emerald-300 hover:text-white" aria-label="Закрити"><X className="w-4 h-4" /></button>
+                <button onClick={closeMusicPlayer} className="text-emerald-300 hover:text-white" aria-label="Закрити плеєр"><X className="w-4 h-4" /></button>
               </div>
               <div className="aspect-video overflow-hidden rounded-xl bg-black">
                 <iframe
                   title="Wham! - Last Christmas (Official Video)"
                   ref={musicFrameRef}
-                  onLoad={() => { if (musicActivatedRef.current) activateMusic(); }}
+                  onLoad={() => { if (musicActivatedRef.current) window.setTimeout(() => { if (musicActivatedRef.current) activateMusic(); }, 250); }}
                   src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1"
                   className="h-full w-full"
                   allow="autoplay; encrypted-media; picture-in-picture"
@@ -582,7 +635,7 @@ export default function App() {
                   allowFullScreen
                 />
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">Музика стартує автоматично без звуку, а після першої взаємодії вмикається зі звуком. Гучність можна змінити в плеєрі.</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">{isMusicEnabled ? "Музика відтворюється. Натисніть іконку гучності, щоб вимкнути звук." : "Музику вимкнено. Натисніть іконку гучності, щоб увімкнути її. Панель можна закрити кнопкою ×."}</p>
           </div>
         </div>
       </header>
