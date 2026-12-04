@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
+import React, { useState, useRef, useMemo, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Sparkles } from '@react-three/drei';
 import {
@@ -624,7 +624,7 @@ export default function App() {
                 <iframe
                   title="Wham! - Last Christmas (Official Video)"
                   ref={musicFrameRef}
-                  onLoad={() => { if (musicActivatedRef.current) window.setTimeout(activateMusic, 250); }}
+                  onLoad={() => { if (musicActivatedRef.current) window.setTimeout(() => { if (musicActivatedRef.current) activateMusic(); }, 250); }}
                   src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1"
                   className="h-full w-full"
                   allow="autoplay; encrypted-media; picture-in-picture"
