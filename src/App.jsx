@@ -840,6 +840,12 @@ export default function App() {
                   </button>
                 </div>
 
+                {errorMessage && (
+                  <div role="alert" className="mb-4 rounded-xl border border-rose-700/60 bg-rose-950/50 p-3 text-sm text-rose-200">
+                    {errorMessage}
+                  </div>
+                )}
+
                 <form onSubmit={handleAddItem} className="flex flex-col gap-3 mb-6 bg-emerald-950/50 p-4 rounded-xl border border-emerald-800/40">
                   <input
                     type="text"
