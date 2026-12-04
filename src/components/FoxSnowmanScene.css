@@ -142,7 +142,7 @@
     opacity: 1;
   }
   72% {
-    transform: translate(82px, calc(var(--roll-y) * .72)) scale(calc(1 + (var(--roll-scale) - 1) * .82)) rotate(300deg);
+    transform: translate(82px, var(--roll-y-mid)) scale(var(--roll-scale-mid)) rotate(300deg);
     opacity: 1;
   }
   100% {
