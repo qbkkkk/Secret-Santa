@@ -180,10 +180,12 @@ const GIFT_IDEAS = [
 
 function SnowParticles({ count = 260, reducedMotion = false }) {
   const pointsRef = useRef();
+  const pointerRef = useRef({ x: 0, y: 0, active: false });
 
-  const { positions, speeds } = useMemo(() => {
+  const { positions, speeds, velocities } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const spd = new Float32Array(count);
+    const velocity = new Float32Array(count * 3);
 
     for (let i = 0; i < count; i += 1) {
       const i3 = i * 3;
@@ -193,24 +195,80 @@ function SnowParticles({ count = 260, reducedMotion = false }) {
       spd[i] = 0.25 + Math.random() * 0.55;
     }
 
-    return { positions: pos, speeds: spd };
+    return { positions: pos, speeds: spd, velocities: velocity };
   }, [count]);
+
+  useEffect(() => {
+    const handlePointerMove = (event) => {
+      pointerRef.current.x = (event.clientX / window.innerWidth - 0.5) * 9;
+      pointerRef.current.y = (0.5 - event.clientY / window.innerHeight) * 5;
+      pointerRef.current.active = true;
+    };
+    const handlePointerLeave = () => {
+      pointerRef.current.active = false;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerleave', handlePointerLeave);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerleave', handlePointerLeave);
+    };
+  }, []);
 
   useFrame((state, delta) => {
     if (!pointsRef.current || reducedMotion) return;
 
     const attr = pointsRef.current.geometry.attributes.position;
     const t = state.clock.getElapsedTime();
+    const pointer = pointerRef.current;
+    const frameDelta = Math.min(delta, 0.04);
 
     for (let i = 0; i < count; i += 1) {
       const i3 = i * 3;
-      attr.array[i3 + 1] -= speeds[i] * delta * 1.4;
-      attr.array[i3] += Math.sin(t * 0.6 + i) * delta * 0.12;
+      let x = attr.array[i3];
+      let y = attr.array[i3 + 1];
+      let z = attr.array[i3 + 2];
 
-      if (attr.array[i3 + 1] < -3.5) {
-        attr.array[i3 + 1] = 4.5;
-        attr.array[i3] = (Math.random() - 0.5) * 10;
+      // Natural snowfall and gentle sideways drift.
+      y -= speeds[i] * frameDelta * 1.4;
+      x += Math.sin(t * 0.6 + i) * frameDelta * 0.12;
+
+      // The cursor creates a soft force field that pushes nearby snow aside.
+      if (pointer.active) {
+        const dx = x - pointer.x;
+        const dy = y - pointer.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const radius = 1.35;
+
+        if (distance < radius && distance > 0.001) {
+          const force = (1 - distance / radius) * frameDelta * 5.5;
+          velocities[i3] += (dx / distance) * force;
+          velocities[i3 + 1] += (dy / distance) * force;
+          velocities[i3 + 2] += ((i % 2 === 0 ? 1 : -1) * force * 0.35);
+        }
       }
+
+      // Smoothly damp the cursor impulse so flakes drift naturally back.
+      velocities[i3] *= 0.94;
+      velocities[i3 + 1] *= 0.94;
+      velocities[i3 + 2] *= 0.92;
+      x += velocities[i3];
+      y += velocities[i3 + 1];
+      z += velocities[i3 + 2];
+
+      if (y < -3.5) {
+        y = 4.5;
+        x = (Math.random() - 0.5) * 10;
+        z = (Math.random() - 0.5) * 8;
+        velocities[i3] = 0;
+        velocities[i3 + 1] = 0;
+        velocities[i3 + 2] = 0;
+      }
+
+      attr.array[i3] = x;
+      attr.array[i3 + 1] = y;
+      attr.array[i3 + 2] = z;
     }
 
     attr.needsUpdate = true;
@@ -236,7 +294,6 @@ function SnowParticles({ count = 260, reducedMotion = false }) {
     </points>
   );
 }
-
 function AnimatedChristmasTree() {
   const treeRef = useRef();
   const garlandMaterials = useRef([]);
