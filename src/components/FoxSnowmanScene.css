@@ -1,9 +1,11 @@
 .id-fox-scene {
   position: relative;
   z-index: 10;
-  width: min(100%, 980px);
-  margin: -2px auto 0;
-  padding: 0 12px;
+  width: 100vw;
+  max-width: none;
+  margin: -2px 0 0 calc(50% - 50vw);
+  padding: 0;
+  overflow: hidden;
   pointer-events: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -12,8 +14,8 @@
 .id-fox-scene__art {
   display: block;
   width: 100%;
-  height: clamp(150px, 22vw, 190px);
-  overflow: visible;
+  height: clamp(154px, 17vw, 190px);
+  overflow: hidden;
 }
 
 .id-fox-scene__snow-specks {
@@ -26,17 +28,18 @@
   outline: none;
   transform-box: fill-box;
   transform-origin: center bottom;
-  transition: transform 420ms cubic-bezier(.2, .8, .2, 1);
+  transition: transform 650ms cubic-bezier(.2,.8,.2,1), opacity 500ms ease;
 }
 
-.id-fox-scene__fox:focus-visible {
-  filter: drop-shadow(0 0 5px rgba(245, 190, 112, .9));
+.id-fox-scene__fox:focus-visible,
+.id-fox-scene__snowman:focus-visible {
+  filter: drop-shadow(0 0 5px rgba(245,190,112,.9));
 }
 
 .id-fox-scene__head {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: id-fox-head-tilt 5s ease-in-out infinite;
+  animation: id-fox-head-tilt 5.5s ease-in-out infinite;
 }
 
 .id-fox-scene__tail {
@@ -57,25 +60,72 @@
   transition: transform 300ms ease;
 }
 
-.id-fox-scene__fox.is-pushing {
-  transform: translate(25px, 2px) rotate(3deg);
+.id-fox-scene__fox.is-waiting {
+  animation: id-fox-breathe 2.6s ease-in-out infinite;
 }
 
-.id-fox-scene__fox.is-pushing .id-fox-scene__paw {
-  transform: rotate(-18deg) translate(2px, -2px);
+.id-fox-scene__fox.is-working {
+  animation: id-fox-work-bob 520ms ease-in-out infinite alternate;
 }
 
-.id-fox-scene__fox.is-celebrating {
+.id-fox-scene__fox.is-working .id-fox-scene__paw {
+  animation: id-fox-push-paw 420ms ease-in-out infinite alternate;
+}
+
+.id-fox-scene__fox.is-working .id-fox-scene__tail {
+  animation: id-fox-tail-fast 240ms ease-in-out infinite;
+}
+
+.id-fox-scene__fox.is-celebrate {
   animation: id-fox-celebrate 650ms ease-in-out 2;
 }
 
-.id-fox-scene__fox.is-celebrating .id-fox-scene__tail,
-.id-fox-scene__fox.is-tail-wagging .id-fox-scene__tail {
-  animation: id-fox-tail-fast 180ms ease-in-out infinite;
+.id-fox-scene__fox.is-wave .id-fox-scene__paw {
+  animation: id-fox-wave 380ms ease-in-out 3;
 }
 
-.id-fox-scene__fox.is-waving .id-fox-scene__paw {
-  animation: id-fox-wave 380ms ease-in-out 3;
+.id-fox-scene__fox.is-curious .id-fox-scene__head {
+  animation: id-fox-curious 800ms ease-in-out 1;
+}
+
+.id-fox-scene__fox.is-tail .id-fox-scene__tail {
+  animation: id-fox-tail-fast 180ms ease-in-out 4;
+}
+
+.id-fox-scene__fox.is-peek {
+  animation: id-fox-peek 900ms ease-in-out 1;
+}
+
+.id-fox-scene__fox.is-offended {
+  animation: id-fox-stomp 700ms ease-in-out 1;
+}
+
+.id-fox-scene__fox.is-running {
+  animation: id-fox-run 1s cubic-bezier(.55,.05,.8,.4) forwards;
+  pointer-events: none;
+}
+
+.id-fox-scene__snowman {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.id-fox-scene__snowman.is-ready {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.id-fox-scene__snowman.is-unfinished {
+  pointer-events: none;
+}
+
+.id-fox-scene__snowman.is-fallen {
+  animation: id-fox-snowman-fall 700ms cubic-bezier(.4,.05,.8,.4) forwards;
+  pointer-events: none;
+}
+
+.id-fox-scene__snow-pieces {
+  animation: id-fox-pieces 700ms ease-out both;
 }
 
 .id-fox-scene__rolling-ball {
@@ -84,13 +134,16 @@
 }
 
 .id-fox-scene__rolling-ball.is-rolling {
-  animation: id-fox-roll 900ms cubic-bezier(.2, .7, .25, 1) forwards;
+  animation: id-fox-roll 900ms cubic-bezier(.2,.7,.25,1) both;
 }
+
+.id-fox-scene__rolling-ball--stage-1 { --ball-x: 72px; --ball-y: -15px; --ball-scale: 2.8; }
+.id-fox-scene__rolling-ball--stage-2 { --ball-x: 92px; --ball-y: -55px; --ball-scale: 2.2; }
 
 .id-fox-scene__ball-pop {
   transform-box: fill-box;
   transform-origin: center;
-  animation: id-fox-ball-pop 430ms cubic-bezier(.2, 1.3, .5, 1) both;
+  animation: id-fox-ball-pop 430ms cubic-bezier(.2,1.3,.5,1) both;
 }
 
 .id-fox-scene__details {
@@ -100,8 +153,10 @@
 }
 
 .id-fox-scene__hint {
-  margin: -3px 0 10px;
-  color: rgba(220, 239, 229, .46);
+  min-height: 14px;
+  margin: -2px 0 10px;
+  padding: 0 12px;
+  color: rgba(220,239,229,.48);
   font-size: 10px;
   line-height: 1.4;
   letter-spacing: .12em;
@@ -111,98 +166,115 @@
 }
 
 @keyframes id-fox-head-tilt {
-  0%, 100% { transform: rotate(0); }
+  0%,100% { transform: rotate(0); }
   35% { transform: rotate(2.5deg); }
   70% { transform: rotate(-1.5deg); }
 }
-
 @keyframes id-fox-tail-sway {
-  0%, 100% { transform: rotate(0); }
+  0%,100% { transform: rotate(0); }
   50% { transform: rotate(-7deg); }
 }
-
 @keyframes id-fox-tail-fast {
-  0%, 100% { transform: rotate(-10deg); }
+  0%,100% { transform: rotate(-10deg); }
   50% { transform: rotate(13deg); }
 }
-
 @keyframes id-fox-blink {
-  0%, 91%, 96%, 100% { transform: scaleY(1); }
+  0%,91%,96%,100% { transform: scaleY(1); }
   93.5% { transform: scaleY(.08); }
 }
-
 @keyframes id-fox-specks {
-  from { opacity: .65; }
+  from { opacity: .55; }
   to { opacity: 1; }
 }
-
-@keyframes id-fox-roll {
-  0% {
-    transform: translate(0, 0) scale(1) rotate(0);
-    opacity: 1;
-  }
-  72% {
-    transform: translate(82px, var(--roll-y-mid)) scale(var(--roll-scale-mid)) rotate(300deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(110px, var(--roll-y)) scale(var(--roll-scale)) rotate(420deg);
-    opacity: 0;
-  }
+@keyframes id-fox-breathe {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
 }
-
+@keyframes id-fox-work-bob {
+  from { transform: translate(0,0) rotate(-1deg); }
+  to { transform: translate(4px,2px) rotate(2deg); }
+}
+@keyframes id-fox-push-paw {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(20deg) translate(2px,1px); }
+}
+@keyframes id-fox-roll {
+  0% { transform: translate(0,0) scale(1) rotate(0); opacity: 1; }
+  75% { transform: translate(var(--ball-x),var(--ball-y)) scale(var(--ball-scale)) rotate(320deg); opacity: 1; }
+  100% { transform: translate(calc(var(--ball-x) + 10px),calc(var(--ball-y) - 3px)) scale(var(--ball-scale)) rotate(420deg); opacity: 0; }
+}
 @keyframes id-fox-ball-pop {
   from { opacity: .35; transform: scale(.68); }
   to { opacity: 1; transform: scale(1); }
 }
-
 @keyframes id-fox-details {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes id-fox-celebrate {
-  0%, 100% { transform: translateY(0); }
+  0%,100% { transform: translateY(0); }
   45% { transform: translateY(-12px); }
 }
-
 @keyframes id-fox-wave {
-  0%, 100% { transform: rotate(0); }
-  50% { transform: rotate(-48deg) translate(-2px, -3px); }
+  0%,100% { transform: rotate(0); }
+  50% { transform: rotate(-48deg) translate(-2px,-3px); }
+}
+@keyframes id-fox-curious {
+  0%,100% { transform: rotate(0); }
+  35% { transform: rotate(9deg) translateY(-2px); }
+  70% { transform: rotate(-7deg); }
+}
+@keyframes id-fox-peek {
+  0%,100% { transform: translateY(0); }
+  35% { transform: translateY(-8px) rotate(-4deg); }
+  65% { transform: translateY(1px) rotate(3deg); }
+}
+@keyframes id-fox-stomp {
+  0%,100% { transform: translateY(0); }
+  35% { transform: translateY(-3px) rotate(-5deg); }
+  60% { transform: translateY(2px) rotate(5deg); }
+}
+@keyframes id-fox-run {
+  0% { transform: translateX(0) rotate(0); opacity: 1; }
+  25% { transform: translateX(45px) translateY(-8px) rotate(8deg); opacity: 1; }
+  100% { transform: translateX(720px) translateY(8px) rotate(18deg); opacity: 0; }
+}
+@keyframes id-fox-snowman-fall {
+  0% { transform: rotate(0) translate(0,0); opacity: 1; }
+  55% { transform: rotate(52deg) translate(12px,-5px); }
+  100% { transform: rotate(82deg) translate(24px,12px); opacity: .9; }
+}
+@keyframes id-fox-pieces {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: .85; transform: translateY(0); }
 }
 
 @media (max-width: 640px) {
-  .id-fox-scene {
-    margin-top: 0;
-    padding: 0 4px;
-  }
-
-  .id-fox-scene__art {
-    height: 154px;
-  }
-
-  .id-fox-scene__hint {
-    margin-top: -2px;
-    font-size: 9px;
-    letter-spacing: .09em;
-  }
+  .id-fox-scene__art { height: 160px; }
+  .id-fox-scene__hint { font-size: 9px; letter-spacing: .08em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .id-fox-scene__snow-specks,
-  .id-fox-scene__rolling-ball,
-  .id-fox-scene__ball-pop,
-  .id-fox-scene__details,
-  .id-fox-scene__fox.is-celebrating,
-  .id-fox-scene__fox.is-waving .id-fox-scene__paw,
   .id-fox-scene__head,
   .id-fox-scene__tail,
   .id-fox-scene__eyes,
-  .id-fox-scene__fox.is-celebrating .id-fox-scene__tail,
-  .id-fox-scene__fox.is-tail-wagging .id-fox-scene__tail {
+  .id-fox-scene__fox.is-waiting,
+  .id-fox-scene__fox.is-working,
+  .id-fox-scene__fox.is-celebrate,
+  .id-fox-scene__fox.is-wave .id-fox-scene__paw,
+  .id-fox-scene__fox.is-curious .id-fox-scene__head,
+  .id-fox-scene__fox.is-tail .id-fox-scene__tail,
+  .id-fox-scene__fox.is-peek,
+  .id-fox-scene__fox.is-offended,
+  .id-fox-scene__fox.is-running,
+  .id-fox-scene__snowman.is-fallen,
+  .id-fox-scene__snow-pieces,
+  .id-fox-scene__rolling-ball,
+  .id-fox-scene__ball-pop,
+  .id-fox-scene__details {
     animation: none !important;
   }
-
   .id-fox-scene__fox,
   .id-fox-scene__paw {
     transition: none !important;
