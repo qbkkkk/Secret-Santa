@@ -70,6 +70,8 @@ export default function FoxSnowmanScene() {
 
   const rollY = stage === 0 ? -15 : stage === 1 ? -55 : -90;
   const rollScale = stage === 0 ? 2.8 : stage === 1 ? 2.2 : 1.65;
+  const rollYMid = rollY * 0.72;
+  const rollScaleMid = 1 + (rollScale - 1) * 0.82;
 
   return (
     <section className="id-fox-scene" aria-label="Інтерактивна зимова сцена">
@@ -158,7 +160,7 @@ export default function FoxSnowmanScene() {
         {stage < 3 && (
           <g
             className={`id-fox-scene__rolling-ball ${isRolling ? 'is-rolling' : ''}`}
-            style={{ '--roll-y': `${rollY}px`, '--roll-scale': rollScale }}
+            style={{ '--roll-y': `${rollY}px`, '--roll-scale': rollScale, '--roll-y-mid': `${rollYMid}px`, '--roll-scale-mid': rollScaleMid }}
           >
             <circle cx="340" cy="160" r="10" fill="url(#id-fox-ball)" />
             <path d="M334 155 Q338 150 343 153" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="1.5" strokeLinecap="round" />
