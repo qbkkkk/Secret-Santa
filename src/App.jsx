@@ -309,10 +309,8 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
-  const [showMusicPlayer, setShowMusicPlayer] = useState(false);
   const [isMusicEnabled, setIsMusicEnabled] = useState(false);
   const musicFrameRef = useRef(null);
-  const musicActivatedRef = useRef(false);
 
   const sendMusicCommand = (func, args = []) => {
     musicFrameRef.current?.contentWindow?.postMessage(
@@ -327,10 +325,8 @@ export default function App() {
     sendMusicCommand('playVideo');
   };
 
-  const deactivateMusic = () => {
-    musicActivatedRef.current = false;
+  const muteMusic = () => {
     sendMusicCommand('mute');
-    sendMusicCommand('pauseVideo');
   };
   const [giftIdeaIndex, setGiftIdeaIndex] = useState(() => Math.floor(Math.random() * GIFT_IDEAS.length));
 
@@ -339,22 +335,13 @@ export default function App() {
 
   const toggleMusic = () => {
     playSoundEffect('click');
-    setShowMusicPlayer(true);
     if (isMusicEnabled) {
-      deactivateMusic();
+      muteMusic();
       setIsMusicEnabled(false);
     } else {
-      musicActivatedRef.current = true;
       setIsMusicEnabled(true);
       activateMusic();
     }
-  };
-
-  const closeMusicPlayer = () => {
-    // Stop playback and unmount the iframe so it cannot keep playing in the background.
-    deactivateMusic();
-    setIsMusicEnabled(false);
-    setShowMusicPlayer(false);
   };
 
   const refreshGiftIdea = () => {
@@ -593,26 +580,17 @@ export default function App() {
           >
             {isMusicEnabled ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
-          {showMusicPlayer && <div className="absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold tracking-wide text-amber-200">WHAM! · LAST CHRISTMAS</span>
-                <button onClick={closeMusicPlayer} className="text-emerald-300 hover:text-white" aria-label="Закрити плеєр"><X className="w-4 h-4" /></button>
-              </div>
-              <div className="aspect-video overflow-hidden rounded-xl bg-black">
-                <iframe
-                  title="Wham! - Last Christmas (Official Video)"
-                  ref={musicFrameRef}
-                  onLoad={() => { if (musicActivatedRef.current) window.setTimeout(() => { if (musicActivatedRef.current) activateMusic(); }, 250); }}
-                  src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1"
-                  className="h-full w-full"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">{isMusicEnabled ? "Музика відтворюється. Натисніть іконку гучності, щоб вимкнути звук." : "Музику вимкнено. Натисніть іконку гучності, щоб увімкнути її. Панель можна закрити кнопкою ×."}</p>
-          </div>}
+
         </div>
+        <iframe
+          title="Фонова музика Last Christmas"
+          ref={musicFrameRef}
+          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1"
+          allow="autoplay; encrypted-media"
+          aria-hidden="true"
+          tabIndex={-1}
+          style={{ position: 'fixed', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none', left: '-2px', bottom: '-2px' }}
+        />
       </header>
 
       <main className="relative z-10 container mx-auto px-4 py-12 md:py-20 flex flex-col items-center text-center">
