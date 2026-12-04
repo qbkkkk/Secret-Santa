@@ -325,7 +325,6 @@ function AnimatedChristmasTree() {
 }
 
 export default function App() {
-  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [activeModal, setActiveModal] = useState(null);
   const [findStep, setFindStep] = useState(1);
   const [selectedName, setSelectedName] = useState('');
