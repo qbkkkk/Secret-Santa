@@ -102,6 +102,16 @@ const SYMBOLS_DATA = [
   )}
 ];
 
+const SNOWFLAKES = Array.from({ length: 76 }, (_, index) => ({
+  id: index,
+  left: (index * 37.7 + Math.random() * 18) % 100,
+  delay: Math.random() * -24,
+  duration: 12 + Math.random() * 18,
+  size: 7 + Math.random() * 13,
+  drift: -35 + Math.random() * 70,
+  opacity: 0.22 + Math.random() * 0.62
+}));
+
 const PARTICIPANTS = [
   'Ірина', 'Тетяна', 'Людмила', 'Володимир', 'Лілія', 'Діана',
   'Даша', 'Валерія', 'Максим', 'Наталка', 'Світлана', 'Валентина'
@@ -274,6 +284,27 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
   const [showMusicPlayer, setShowMusicPlayer] = useState(false);
+  const musicFrameRef = useRef(null);
+  const musicActivatedRef = useRef(false);
+
+  const activateMusic = () => {
+    const frame = musicFrameRef.current;
+    if (!frame?.contentWindow || musicActivatedRef.current) return;
+    musicActivatedRef.current = true;
+    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), 'https://www.youtube.com');
+    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [65] }), 'https://www.youtube.com');
+    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), 'https://www.youtube.com');
+  };
+
+  useEffect(() => {
+    const unlock = () => activateMusic();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
   const [giftIdeaIndex, setGiftIdeaIndex] = useState(() => Math.floor(Math.random() * GIFT_IDEAS.length));
 
   const shuffledNames = useMemo(() => [...PARTICIPANTS].sort(() => Math.random() - 0.5), [activeModal]);
@@ -281,6 +312,7 @@ export default function App() {
 
   const toggleMusic = () => {
     playSoundEffect('click');
+    activateMusic();
     setShowMusicPlayer((visible) => !visible);
   };
 
@@ -489,7 +521,19 @@ export default function App() {
             <AnimatedChristmasTree />
           </Suspense>
         </Canvas>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06140e] via-transparent to-[#06140e]/80" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#06140e]/95 via-[#06140e]/15 to-[#06140e]/80" />
+      </div>
+      <div className="snowfall-layer" aria-hidden="true">
+        {SNOWFLAKES.map((flake) => (
+          <span key={flake.id} className="snowflake" style={{
+            left: `${flake.left}%`,
+            animationDelay: `${flake.delay}s`,
+            animationDuration: `${flake.duration}s`,
+            fontSize: `${flake.size}px`,
+            opacity: flake.opacity,
+            '--snow-drift': `${flake.drift}px`
+          }}>❄</span>
+        ))}
       </div>
 
       <header className="relative z-10 container mx-auto px-4 py-5 md:py-6 flex items-center justify-between border-b border-amber-300/10 backdrop-blur-xl bg-[#04110c]/55">
@@ -521,8 +565,7 @@ export default function App() {
           >
             {showMusicPlayer ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
-          {showMusicPlayer && (
-            <div className="absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl">
+          <div className={`absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl transition-all duration-300 ${showMusicPlayer ? 'visible opacity-100 translate-y-0' : 'invisible opacity-0 -translate-y-2 pointer-events-none'}`}>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold tracking-wide text-amber-200">WHAM! · LAST CHRISTMAS</span>
                 <button onClick={() => setShowMusicPlayer(false)} className="text-emerald-300 hover:text-white" aria-label="Закрити"><X className="w-4 h-4" /></button>
@@ -530,16 +573,16 @@ export default function App() {
               <div className="aspect-video overflow-hidden rounded-xl bg-black">
                 <iframe
                   title="Wham! - Last Christmas (Official Video)"
-                  src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&controls=1&rel=0"
+                  ref={musicFrameRef}
+                  src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1"
                   className="h-full w-full"
                   allow="autoplay; encrypted-media; picture-in-picture"
                   referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
                 />
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">Відтворення та гучність керуються у вбудованому YouTube-плеєрі.</p>
-            </div>
-          )}
+              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">Музика стартує автоматично без звуку, а після першої взаємодії вмикається зі звуком. Гучність можна змінити в плеєрі.</p>
+          </div>
         </div>
       </header>
 
