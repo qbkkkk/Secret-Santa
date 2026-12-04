@@ -180,10 +180,12 @@ const GIFT_IDEAS = [
 
 function SnowParticles({ count = 260, reducedMotion = false }) {
   const pointsRef = useRef();
+  const cursorRef = useRef({ x: 0, y: 0, active: false });
 
-  const { positions, speeds } = useMemo(() => {
+  const { positions, speeds, velocities } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const spd = new Float32Array(count);
+    const velocity = new Float32Array(count * 2);
 
     for (let i = 0; i < count; i += 1) {
       const i3 = i * 3;
@@ -193,23 +195,66 @@ function SnowParticles({ count = 260, reducedMotion = false }) {
       spd[i] = 0.25 + Math.random() * 0.55;
     }
 
-    return { positions: pos, speeds: spd };
+    return { positions: pos, speeds: spd, velocities: velocity };
   }, [count]);
+
+  useEffect(() => {
+    const handlePointerMove = (event) => {
+      cursorRef.current.x = (event.clientX / window.innerWidth - 0.5) * 10;
+      cursorRef.current.y = (0.5 - event.clientY / window.innerHeight) * 5;
+      cursorRef.current.active = true;
+    };
+
+    const handlePointerLeave = () => {
+      cursorRef.current.active = false;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerleave', handlePointerLeave);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerleave', handlePointerLeave);
+    };
+  }, []);
 
   useFrame((state, delta) => {
     if (!pointsRef.current || reducedMotion) return;
 
     const attr = pointsRef.current.geometry.attributes.position;
     const t = state.clock.getElapsedTime();
+    const cursor = cursorRef.current;
+    const radius = 1.35;
+    const damping = Math.pow(0.9, delta * 60);
 
     for (let i = 0; i < count; i += 1) {
       const i3 = i * 3;
+      const i2 = i * 2;
+
+      if (cursor.active) {
+        const dx = attr.array[i3] - cursor.x;
+        const dy = attr.array[i3 + 1] - cursor.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance > 0.001 && distance < radius) {
+          const force = (1 - distance / radius) * delta * 5;
+          velocities[i2] += (dx / distance) * force;
+          velocities[i2 + 1] += (dy / distance) * force;
+        }
+      }
+
+      velocities[i2] *= damping;
+      velocities[i2 + 1] *= damping;
+      attr.array[i3] += velocities[i2] * delta;
       attr.array[i3 + 1] -= speeds[i] * delta * 1.4;
+      attr.array[i3 + 1] += velocities[i2 + 1] * delta;
       attr.array[i3] += Math.sin(t * 0.6 + i) * delta * 0.12;
 
       if (attr.array[i3 + 1] < -3.5) {
         attr.array[i3 + 1] = 4.5;
         attr.array[i3] = (Math.random() - 0.5) * 10;
+        velocities[i2] = 0;
+        velocities[i2 + 1] = 0;
       }
     }
 
