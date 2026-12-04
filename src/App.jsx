@@ -289,7 +289,7 @@ export default function App() {
 
   const activateMusic = () => {
     const frame = musicFrameRef.current;
-    if (!frame?.contentWindow || musicActivatedRef.current) return;
+    if (!frame?.contentWindow) return;
     musicActivatedRef.current = true;
     frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), 'https://www.youtube.com');
     frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [65] }), 'https://www.youtube.com');
@@ -574,6 +574,7 @@ export default function App() {
                 <iframe
                   title="Wham! - Last Christmas (Official Video)"
                   ref={musicFrameRef}
+                  onLoad={() => { if (musicActivatedRef.current) activateMusic(); }}
                   src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1"
                   className="h-full w-full"
                   allow="autoplay; encrypted-media; picture-in-picture"
