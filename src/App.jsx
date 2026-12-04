@@ -180,12 +180,12 @@ const GIFT_IDEAS = [
 
 function SnowParticles({ count = 260, reducedMotion = false }) {
   const pointsRef = useRef();
-  const pointerRef = useRef({ x: 0, y: 0, active: false });
+  const cursorRef = useRef({ x: 0, y: 0, active: false });
 
   const { positions, speeds, velocities } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const spd = new Float32Array(count);
-    const velocity = new Float32Array(count * 3);
+    const velocity = new Float32Array(count * 2);
 
     for (let i = 0; i < count; i += 1) {
       const i3 = i * 3;
@@ -200,16 +200,18 @@ function SnowParticles({ count = 260, reducedMotion = false }) {
 
   useEffect(() => {
     const handlePointerMove = (event) => {
-      pointerRef.current.x = (event.clientX / window.innerWidth - 0.5) * 9;
-      pointerRef.current.y = (0.5 - event.clientY / window.innerHeight) * 5;
-      pointerRef.current.active = true;
+      cursorRef.current.x = (event.clientX / window.innerWidth - 0.5) * 10;
+      cursorRef.current.y = (0.5 - event.clientY / window.innerHeight) * 5;
+      cursorRef.current.active = true;
     };
+
     const handlePointerLeave = () => {
-      pointerRef.current.active = false;
+      cursorRef.current.active = false;
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerleave', handlePointerLeave);
+
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handlePointerLeave);
@@ -221,54 +223,39 @@ function SnowParticles({ count = 260, reducedMotion = false }) {
 
     const attr = pointsRef.current.geometry.attributes.position;
     const t = state.clock.getElapsedTime();
-    const pointer = pointerRef.current;
-    const frameDelta = Math.min(delta, 0.04);
+    const cursor = cursorRef.current;
+    const radius = 1.35;
+    const damping = Math.pow(0.9, delta * 60);
 
     for (let i = 0; i < count; i += 1) {
       const i3 = i * 3;
-      let x = attr.array[i3];
-      let y = attr.array[i3 + 1];
-      let z = attr.array[i3 + 2];
+      const i2 = i * 2;
 
-      // Natural snowfall and gentle sideways drift.
-      y -= speeds[i] * frameDelta * 1.4;
-      x += Math.sin(t * 0.6 + i) * frameDelta * 0.12;
-
-      // The cursor creates a soft force field that pushes nearby snow aside.
-      if (pointer.active) {
-        const dx = x - pointer.x;
-        const dy = y - pointer.y;
+      if (cursor.active) {
+        const dx = attr.array[i3] - cursor.x;
+        const dy = attr.array[i3 + 1] - cursor.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
-        const radius = 1.35;
 
-        if (distance < radius && distance > 0.001) {
-          const force = (1 - distance / radius) * frameDelta * 5.5;
-          velocities[i3] += (dx / distance) * force;
-          velocities[i3 + 1] += (dy / distance) * force;
-          velocities[i3 + 2] += ((i % 2 === 0 ? 1 : -1) * force * 0.35);
+        if (distance > 0.001 && distance < radius) {
+          const force = (1 - distance / radius) * delta * 5;
+          velocities[i2] += (dx / distance) * force;
+          velocities[i2 + 1] += (dy / distance) * force;
         }
       }
 
-      // Smoothly damp the cursor impulse so flakes drift naturally back.
-      velocities[i3] *= 0.94;
-      velocities[i3 + 1] *= 0.94;
-      velocities[i3 + 2] *= 0.92;
-      x += velocities[i3];
-      y += velocities[i3 + 1];
-      z += velocities[i3 + 2];
+      velocities[i2] *= damping;
+      velocities[i2 + 1] *= damping;
+      attr.array[i3] += velocities[i2] * delta;
+      attr.array[i3 + 1] -= speeds[i] * delta * 1.4;
+      attr.array[i3 + 1] += velocities[i2 + 1] * delta;
+      attr.array[i3] += Math.sin(t * 0.6 + i) * delta * 0.12;
 
-      if (y < -3.5) {
-        y = 4.5;
-        x = (Math.random() - 0.5) * 10;
-        z = (Math.random() - 0.5) * 8;
-        velocities[i3] = 0;
-        velocities[i3 + 1] = 0;
-        velocities[i3 + 2] = 0;
+      if (attr.array[i3 + 1] < -3.5) {
+        attr.array[i3 + 1] = 4.5;
+        attr.array[i3] = (Math.random() - 0.5) * 10;
+        velocities[i2] = 0;
+        velocities[i2 + 1] = 0;
       }
-
-      attr.array[i3] = x;
-      attr.array[i3 + 1] = y;
-      attr.array[i3 + 2] = z;
     }
 
     attr.needsUpdate = true;
@@ -294,6 +281,7 @@ function SnowParticles({ count = 260, reducedMotion = false }) {
     </points>
   );
 }
+
 function AnimatedChristmasTree() {
   const treeRef = useRef();
   const garlandMaterials = useRef([]);
@@ -393,8 +381,15 @@ function AnimatedChristmasTree() {
           <sphereGeometry args={[0.031, 8, 6]} />
           <meshStandardMaterial
             ref={(material) => { if (material) garlandMaterials.current[index] = material; }}
-            color={index % 2 === 0 ? "#fff1c9" : "#d8bd83"}
-            emissive="#f4d89b"
+            color={
+              index % 6 === 1 || index % 6 === 5 ? "#ff4058" :
+              index % 6 === 2 || index % 6 === 4 ? "#438cff" :
+              index % 6 === 0 ? "#fff1c9" : "#d8bd83"
+            }
+            emissive={
+              index % 6 === 1 || index % 6 === 5 ? "#ff1738" :
+              index % 6 === 2 || index % 6 === 4 ? "#2875ff" : "#f4d89b"
+            }
             emissiveIntensity={0.8}
             roughness={0.35}
             flatShading
@@ -434,7 +429,6 @@ function AnimatedChristmasTree() {
 }
 
 export default function App() {
-  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [activeModal, setActiveModal] = useState(null);
   const [findStep, setFindStep] = useState(1);
   const [selectedName, setSelectedName] = useState('');
@@ -447,6 +441,7 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
   const [isMusicEnabled, setIsMusicEnabled] = useState(true);
+  const [showMusicHint, setShowMusicHint] = useState(true);
   const musicFrameRef = useRef(null);
 
   const sendMusicCommand = (func, args = []) => {
@@ -471,6 +466,7 @@ export default function App() {
   const shuffledSymbols = useMemo(() => [...SYMBOLS_DATA].sort(() => Math.random() - 0.5), [findStep]);
 
   const toggleMusic = () => {
+    setShowMusicHint(false);
     playSoundEffect('click');
     if (isMusicEnabled) {
       muteMusic();
@@ -683,7 +679,7 @@ export default function App() {
           <pointLight position={[10, 10, 10]} intensity={1.5} color="#fef08a" />
           <directionalLight position={[-5, 5, 5]} intensity={0.8} color="#10b981" />
           <Suspense fallback={null}>
-            <SnowParticles reducedMotion={reducedMotion} />
+            <SnowParticles />
             <AnimatedChristmasTree />
           </Suspense>
         </Canvas>
@@ -712,13 +708,21 @@ export default function App() {
           <span className="hidden sm:inline text-xs text-emerald-100 font-medium">Last Christmas</span>
           <button
             onClick={toggleMusic}
-            className="text-amber-300 hover:text-white transition transform hover:scale-110"
+            className="relative z-10 text-amber-300 hover:text-white transition transform hover:scale-110"
             title={isMusicEnabled ? "Вимкнути звук" : "Увімкнути звук"}
             aria-label={isMusicEnabled ? "Вимкнути музику" : "Увімкнути музику"}
           >
             {isMusicEnabled ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
-
+          {showMusicHint && (
+            <div
+              role="status"
+              className="absolute right-0 top-full z-30 mt-3 w-56 rounded-xl border border-amber-300/45 bg-[#09251a]/95 px-3 py-2.5 text-center text-xs font-medium leading-relaxed text-amber-100 shadow-[0_10px_35px_rgba(0,0,0,0.5)] backdrop-blur-xl animate-fade-in"
+            >
+              <span className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-amber-300/45 bg-[#09251a]" />
+              <span className="relative">Натисни на іконку, щоб увімкнути звук 🎵</span>
+            </div>
+          )}
         </div>
         <iframe
           title="Фонова музика Last Christmas"
