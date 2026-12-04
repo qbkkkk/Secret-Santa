@@ -192,114 +192,117 @@ function AnimatedChristmasTree() {
   const treeRef = useRef();
   const garlandMaterials = useRef([]);
 
-  const petals = useMemo(() => {
-    const layers = [
-      { y: -0.45, radius: 0.78, length: 1.05, count: 8, tilt: 0.92 },
-      { y: 0.42, radius: 0.62, length: 0.88, count: 8, tilt: 0.78 },
-      { y: 1.18, radius: 0.43, length: 0.72, count: 7, tilt: 0.62 },
-      { y: 1.82, radius: 0.22, length: 0.58, count: 6, tilt: 0.42 }
-    ];
-    return layers.flatMap((layer, layerIndex) =>
-      Array.from({ length: layer.count }, (_, index) => {
-        const angle = (index / layer.count) * Math.PI * 2 + layerIndex * 0.24;
-        return {
-          key: `${layerIndex}-${index}`,
-          position: [Math.cos(angle) * layer.radius, layer.y, Math.sin(angle) * layer.radius],
-          rotation: [Math.cos(angle) * layer.tilt, -angle, Math.sin(angle) * layer.tilt],
-          scale: [0.3 + layerIndex * 0.025, layer.length, 0.16 + layerIndex * 0.012],
-          shade: (index + layerIndex) % 3
-        };
-      })
-    );
-  }, []);
+  const layers = useMemo(() => [
+    { y: -0.55, radius: 1.28, height: 1.28, color: "#dce8dc", rotation: 0.12 },
+    { y: 0.12, radius: 1.04, height: 1.22, color: "#f8f4e9", rotation: 0.38 },
+    { y: 0.78, radius: 0.78, height: 1.12, color: "#dce8dc", rotation: 0.08 },
+    { y: 1.38, radius: 0.54, height: 0.98, color: "#f8f4e9", rotation: 0.42 },
+    { y: 1.9, radius: 0.31, height: 0.82, color: "#dce8dc", rotation: 0.16 }
+  ], []);
 
-  const garland = useMemo(() => Array.from({ length: 64 }, (_, index) => {
-    const progress = index / 63;
-    const angle = progress * Math.PI * 2 * 5.5;
-    const y = -0.95 + progress * 3.25;
-    const radius = 0.98 - progress * 0.72;
+  const garland = useMemo(() => Array.from({ length: 54 }, (_, index) => {
+    const progress = index / 53;
+    const angle = progress * Math.PI * 2 * 4.8;
+    const y = -1.05 + progress * 3.35;
+    const radius = 1.12 - progress * 0.88;
     return {
       position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
-      phase: index * 0.43
+      phase: index * 0.47
+    };
+  }), []);
+
+  const ornaments = useMemo(() => Array.from({ length: 18 }, (_, index) => {
+    const progress = (index + 0.5) / 18;
+    const angle = index * 2.399;
+    const y = -0.82 + progress * 2.75;
+    const radius = 1.04 - progress * 0.78;
+    return {
+      position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
+      color: index % 3 === 0 ? "#d4a64e" : index % 3 === 1 ? "#fffaf0" : "#a9c4b1"
     };
   }), []);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     if (treeRef.current) {
-      treeRef.current.rotation.y = t * 0.22;
-      treeRef.current.position.y = Math.sin(t * 0.45) * 0.07 - 0.85;
+      treeRef.current.rotation.y = t * 0.2;
+      treeRef.current.position.y = Math.sin(t * 0.42) * 0.055 - 0.82;
     }
     garlandMaterials.current.forEach((material, index) => {
       if (material) {
-        const phase = garland[index]?.phase || 0;
-        material.emissiveIntensity = 0.45 + (Math.sin(t * 3.2 + phase) + 1) * 1.15;
+        material.emissiveIntensity = 0.35 + (Math.sin(t * 3 + (garland[index]?.phase || 0)) + 1) * 0.95;
       }
     });
   });
 
   return (
-    <group ref={treeRef} position={[0, -0.85, 0]}>
-      <mesh position={[0, -1.12, 0]}>
-        <cylinderGeometry args={[0.055, 0.11, 1.2, 16]} />
-        <meshStandardMaterial color="#365b48" roughness={0.65} />
+    <group ref={treeRef} position={[0, -0.82, 0]}>
+      <mesh position={[0, -1.18, 0]}>
+        <cylinderGeometry args={[0.075, 0.13, 1.15, 7]} />
+        <meshStandardMaterial color="#526d59" flatShading roughness={1} />
       </mesh>
 
-      {petals.map((petal, index) => (
-        <mesh key={petal.key} position={petal.position} rotation={petal.rotation} scale={petal.scale}>
-          <sphereGeometry args={[1, 28, 20]} />
-          <meshPhysicalMaterial
-            color={petal.shade === 0 ? "#fffdf7" : petal.shade === 1 ? "#f5eee3" : "#e9e0d4"}
-            roughness={0.3}
-            metalness={0.04}
-            clearcoat={0.8}
-            clearcoatRoughness={0.2}
-            side={2}
-          />
-        </mesh>
+      {layers.map((layer, index) => (
+        <group key={index} position={[0, layer.y, 0]} rotation={[0, layer.rotation, 0]}>
+          <mesh>
+            <coneGeometry args={[layer.radius, layer.height, 7, 1]} />
+            <meshStandardMaterial
+              color={layer.color}
+              flatShading
+              roughness={0.92}
+              metalness={0.02}
+              emissive={layer.color}
+              emissiveIntensity={0.035}
+            />
+          </mesh>
+          <mesh position={[0, -layer.height * 0.22, 0]} scale={[1.025, 0.94, 1.025]}>
+            <coneGeometry args={[layer.radius, layer.height, 7, 1]} />
+            <meshBasicMaterial color="#b9975c" wireframe transparent opacity={0.12} />
+          </mesh>
+        </group>
       ))}
-
-      <group position={[0, 2.35, 0]}>
-        {Array.from({ length: 6 }, (_, index) => {
-          const angle = (index / 6) * Math.PI * 2;
-          return (
-            <mesh key={index} position={[Math.cos(angle) * 0.22, 0.05, Math.sin(angle) * 0.22]} rotation={[Math.cos(angle) * 0.22, -angle, Math.sin(angle) * 0.22]} scale={[0.13, 0.48, 0.09]}>
-              <sphereGeometry args={[1, 24, 16]} />
-              <meshPhysicalMaterial color="#fffaf0" roughness={0.25} clearcoat={1} side={2} />
-            </mesh>
-          );
-        })}
-        <mesh>
-          <sphereGeometry args={[0.16, 24, 24]} />
-          <meshStandardMaterial color="#d7a84b" emissive="#b87922" emissiveIntensity={1.8} metalness={0.75} roughness={0.22} />
-        </mesh>
-        {Array.from({ length: 7 }, (_, index) => {
-          const angle = (index / 7) * Math.PI * 2;
-          return (
-            <mesh key={index} position={[Math.cos(angle) * 0.12, 0.28 + (index % 2) * 0.08, Math.sin(angle) * 0.12]} rotation={[0, -angle, 0]}>
-              <cylinderGeometry args={[0.012, 0.018, 0.42, 8]} />
-              <meshStandardMaterial color="#d6a64b" emissive="#b87922" emissiveIntensity={0.8} />
-            </mesh>
-          );
-        })}
-        <pointLight color="#ffe8b0" intensity={3.5} distance={5} />
-      </group>
 
       {garland.map((bulb, index) => (
         <mesh key={index} position={bulb.position}>
-          <sphereGeometry args={[0.035, 12, 12]} />
+          <sphereGeometry args={[0.031, 8, 6]} />
           <meshStandardMaterial
             ref={(material) => { if (material) garlandMaterials.current[index] = material; }}
-            color={index % 3 === 0 ? "#fff1c2" : index % 3 === 1 ? "#f5d8a0" : "#d9eee0"}
-            emissive={index % 3 === 0 ? "#ffe3a0" : index % 3 === 1 ? "#e9bd68" : "#b8e8ce"}
-            emissiveIntensity={1}
-            roughness={0.22}
-            metalness={0.15}
+            color={index % 2 === 0 ? "#fff1c9" : "#d8bd83"}
+            emissive="#f4d89b"
+            emissiveIntensity={0.8}
+            roughness={0.35}
+            flatShading
           />
         </mesh>
       ))}
 
-      <Sparkles count={78} scale={[4.2, 5, 4.2]} size={2.8} speed={0.35} color="#fff4dc" />
+      {ornaments.map((ornament, index) => (
+        <mesh key={index} position={ornament.position}>
+          <octahedronGeometry args={[0.075, 0]} />
+          <meshStandardMaterial
+            color={ornament.color}
+            emissive={ornament.color}
+            emissiveIntensity={0.28}
+            metalness={0.25}
+            roughness={0.42}
+            flatShading
+          />
+        </mesh>
+      ))}
+
+      <group position={[0, 2.43, 0]}>
+        <mesh>
+          <octahedronGeometry args={[0.2, 0]} />
+          <meshStandardMaterial color="#f3d28a" emissive="#d4a64e" emissiveIntensity={1.5} flatShading />
+        </mesh>
+        <mesh rotation={[0, 0, Math.PI / 4]} scale={[1.7, 1.7, 1.7]}>
+          <octahedronGeometry args={[0.12, 0]} />
+          <meshBasicMaterial color="#fff4d8" wireframe />
+        </mesh>
+        <pointLight color="#f5dfb1" intensity={2.2} distance={4} />
+      </group>
+
+      <Sparkles count={58} scale={[3.8, 4.8, 3.8]} size={2.2} speed={0.28} color="#f5ead3" />
     </group>
   );
 }
