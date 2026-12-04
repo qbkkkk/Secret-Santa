@@ -129,16 +129,10 @@ body {
   background: linear-gradient(145deg, rgba(8, 30, 22, .97), rgba(3, 15, 11, .96));
   border-color: rgba(214, 180, 106, .28);
 }
-@media (prefers-reduced-motion: reduce) {
-  .snowflake { animation: none; display: none; }
-}
 
 
 /* Soft, irregular twinkle for the lily tree's golden garland */
 @keyframes lily-garland-glow {
   0%, 100% { opacity: .72; filter: drop-shadow(0 0 4px rgba(255, 224, 157, .38)); }
   50% { opacity: 1; filter: drop-shadow(0 0 11px rgba(255, 224, 157, .82)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .snow-dot { animation: none; display: none; }
 }
