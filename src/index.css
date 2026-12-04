@@ -91,3 +91,62 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Premium Dark Christmas atmosphere */
+:root {
+  --winter-forest: #06130f;
+  --winter-deep: #020907;
+  --winter-gold: #d6b46a;
+}
+html, body { min-height: 100%; background: var(--winter-deep); }
+body {
+  background:
+    radial-gradient(ellipse at 50% 4%, rgba(25, 92, 66, .32), transparent 46%),
+    radial-gradient(ellipse at 8% 48%, rgba(177, 137, 66, .10), transparent 34%),
+    radial-gradient(ellipse at 92% 72%, rgba(17, 79, 59, .18), transparent 38%),
+    linear-gradient(145deg, #020907 0%, #071a13 48%, #030b08 100%);
+  background-attachment: fixed;
+}
+.secret-santa-app {
+  background: radial-gradient(ellipse at 50% 22%, rgba(17, 87, 60, .12), transparent 55%),
+    linear-gradient(180deg, rgba(2, 9, 7, .18), rgba(2, 9, 7, .44));
+}
+.secret-santa-app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 38%, rgba(0, 0, 0, .34) 100%),
+    linear-gradient(180deg, rgba(2, 9, 7, .10), transparent 24%, transparent 72%, rgba(2, 9, 7, .30));
+}
+.snowfall-layer {
+  position: fixed; inset: 0; z-index: 2; overflow: hidden;
+  pointer-events: none; perspective: 600px; contain: strict;
+}
+.snowflake {
+  position: absolute; top: -8vh; display: block;
+  color: rgba(239, 248, 244, .9); line-height: 1;
+  text-shadow: 0 0 8px rgba(222, 244, 235, .48), 0 0 18px rgba(220, 240, 232, .18);
+  will-change: transform; animation-name: premium-snowfall;
+  animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes premium-snowfall {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  25% { transform: translate3d(calc(var(--snow-drift) * .35), 24vh, 0) rotate(90deg); }
+  50% { transform: translate3d(calc(var(--snow-drift) * -.2), 52vh, 0) rotate(180deg); }
+  75% { transform: translate3d(calc(var(--snow-drift) * .65), 78vh, 0) rotate(270deg); }
+  100% { transform: translate3d(var(--snow-drift), 112vh, 0) rotate(360deg); }
+}
+.hero-title {
+  letter-spacing: -.035em;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, .62), 0 0 48px rgba(211, 177, 103, .12);
+}
+.modal-glass {
+  background: linear-gradient(145deg, rgba(8, 30, 22, .97), rgba(3, 15, 11, .96));
+  border-color: rgba(214, 180, 106, .28);
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowflake { animation: none; display: none; }
+}
