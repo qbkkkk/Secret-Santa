@@ -111,7 +111,7 @@ export default function FoxSnowmanScene() {
     <section className="id-fox-scene" aria-label="Зимова історія з рудим лисеням">
       <svg
         className="id-fox-scene__art"
-        viewBox="0 0 1200 190"
+        viewBox="0 0 1200 235"
         role="group"
         aria-labelledby="id-fox-scene-title"
         preserveAspectRatio="xMidYMax slice"
@@ -134,28 +134,28 @@ export default function FoxSnowmanScene() {
 
         {/* Снігова галявина на всю ширину вікна */}
         <path
-          d="M0 157 Q95 143 190 155 T390 154 T590 156 T790 151 T990 155 T1200 151 L1200 190 L0 190Z"
+          d="M0 202 Q95 188 190 200 T390 199 T590 201 T790 196 T990 200 T1200 196 L1200 235 L0 235Z"
           fill="url(#id-fox-snow)"
         />
         <path
-          d="M0 158 Q95 144 190 156 T390 155 T590 157 T790 152 T990 156 T1200 152"
+          d="M0 203 Q95 189 190 201 T390 200 T590 202 T790 197 T990 201 T1200 197"
           fill="none"
           stroke="#e8f4ef"
           strokeOpacity=".2"
           strokeWidth="1.5"
         />
         <g className="id-fox-scene__snow-specks" fill="#f4fbf8">
-          <circle cx="45" cy="166" r="1.4" opacity=".45" />
-          <circle cx="115" cy="154" r="1" opacity=".38" />
-          <circle cx="190" cy="174" r="1.4" opacity=".35" />
-          <circle cx="330" cy="164" r="1" opacity=".42" />
-          <circle cx="880" cy="169" r="1.4" opacity=".4" />
-          <circle cx="1010" cy="157" r="1" opacity=".4" />
-          <circle cx="1135" cy="172" r="1.3" opacity=".38" />
+          <circle cx="45" cy="211" r="1.4" opacity=".45" />
+          <circle cx="115" cy="199" r="1" opacity=".38" />
+          <circle cx="190" cy="219" r="1.4" opacity=".35" />
+          <circle cx="330" cy="209" r="1" opacity=".42" />
+          <circle cx="880" cy="214" r="1.4" opacity=".4" />
+          <circle cx="1010" cy="202" r="1" opacity=".4" />
+          <circle cx="1135" cy="217" r="1.3" opacity=".38" />
         </g>
 
         {/* Персонажі розташовані по центру широкої снігової галявини */}
-        <g transform="translate(250 0)">
+        <g transform="translate(250 45)">
           {/* Сніговик — окрема інтерактивна зона */}
           <g
             className={`id-fox-scene__snowman ${snowmanFallen ? 'is-fallen' : ''} ${stage < 4 ? 'is-unfinished' : 'is-ready'}`}
