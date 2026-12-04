@@ -78,7 +78,7 @@ export default function FoxSnowmanScene() {
       <svg
         className="id-fox-scene__art"
         viewBox="0 0 640 190"
-        role="img"
+        role="group"
         aria-labelledby="id-fox-scene-title"
         preserveAspectRatio="xMidYMax meet"
       >
@@ -179,7 +179,6 @@ export default function FoxSnowmanScene() {
           role="button"
           tabIndex="0"
           aria-label={label}
-          aria-pressed={stage === 4}
           onClick={interact}
           onKeyDown={handleKeyDown}
         >
