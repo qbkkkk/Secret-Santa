@@ -107,6 +107,77 @@ const PARTICIPANTS = [
   'Даша', 'Валерія', 'Максим', 'Наталка', 'Світлана', 'Валентина'
 ];
 
+const GIFT_IDEAS = [
+  "Подарунковий сертифікат у книгарню",
+  "Термочашка або термос",
+  "Настільна гра для компанії",
+  "Плед для затишних вечорів",
+  "Ароматична свічка",
+  "Набір якісного чаю",
+  "Набір кави або какао",
+  "Горнятко з цікавим дизайном",
+  "Пляшка для води",
+  "Павербанк",
+  "Бездротова зарядка",
+  "Підставка для телефона",
+  "Органайзер для робочого столу",
+  "Настільна лампа",
+  "Блокнот або планер",
+  "Красивий набір ручок",
+  "Книга улюбленого жанру",
+  "Пазл або головоломка",
+  "Міні-конструктор",
+  "Набір для творчості",
+  "Скетчбук і маркери",
+  "Настільний календар",
+  "М'які домашні шкарпетки",
+  "Теплі рукавички",
+  "Шарф або баф",
+  "Компактна парасоля",
+  "Косметичка або несесер",
+  "Дорожній органайзер",
+  "Еко-торба для покупок",
+  "Стильний брелок",
+  "Картхолдер",
+  "Гаманець",
+  "Обкладинка для документів",
+  "Набір доглядової косметики",
+  "Крем для рук і бальзам для губ",
+  "Маска для сну",
+  "Набір для ванни",
+  "Масажер для шиї або рук",
+  "Аромадифузор для дому",
+  "Декоративна подушка",
+  "Невелика кімнатна рослина",
+  "Набір спецій",
+  "Цікавий соус або гастронабір",
+  "Шоколадний набір",
+  "Набір меду або джему",
+  "Печиво з передбаченнями",
+  "Подарункова коробка солодощів",
+  "Френч-прес або заварник",
+  "Форма для випічки",
+  "Кухонний таймер",
+  "Контейнер для ланчу",
+  "Міні-колонка Bluetooth",
+  "Навушники",
+  "Килимок для миші",
+  "Підставка для ноутбука",
+  "USB-хаб",
+  "Кабель або набір перехідників",
+  "Набір для догляду за взуттям",
+  "Квиток у кіно або театр",
+  "Сертифікат на каву та десерт",
+  "Похід у боулінг або на майстер-клас",
+  "Набір для пікніка",
+  "Фотоальбом або рамка для фото",
+  "Набір ялинкових прикрас",
+  "Святкова гірлянда",
+  "Міні-проєктор зоряного неба",
+  "Кишенькова настільна гра",
+  "Підписка на сервіс або застосунок"
+];
+
 function AnimatedChristmasTree() {
   const treeRef = useRef();
 
@@ -158,11 +229,21 @@ function AnimatedChristmasTree() {
       </mesh>
       <group position={[0, 3.05, 0]}>
         <mesh>
-          <octahedronGeometry args={[0.25, 0]} />
-          <meshStandardMaterial color="#fef08a" emissive="#fbbf24" emissiveIntensity={2} />
+          <octahedronGeometry args={[0.25, 1]} />
+          <meshStandardMaterial color="#fff4bd" emissive="#fbbf24" emissiveIntensity={2.8} metalness={0.65} roughness={0.18} />
         </mesh>
-        <pointLight color="#fbbf24" intensity={3} distance={5} />
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.34, 0.025, 8, 48]} />
+          <meshStandardMaterial color="#fcd34d" emissive="#f59e0b" emissiveIntensity={1.4} metalness={0.8} />
+        </mesh>
+        <pointLight color="#fbbf24" intensity={4} distance={6} />
       </group>
+      {[[-0.55, 1.65], [0.12, 1.0], [0.72, 0.28], [1.34, -0.48]].map(([radius, y], idx) => (
+        <mesh key={idx} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[Math.abs(radius) + 0.62, 0.018, 6, 96]} />
+          <meshStandardMaterial color="#fcd34d" emissive="#d97706" emissiveIntensity={0.65} metalness={0.85} roughness={0.25} />
+        </mesh>
+      ))}
       {ornaments.map((item, idx) => (
         <mesh key={idx} position={item.position}>
           <sphereGeometry args={[item.size, 16, 16]} />
@@ -175,7 +256,7 @@ function AnimatedChristmasTree() {
           />
         </mesh>
       ))}
-      <Sparkles count={60} scale={4} size={3} speed={0.4} color="#fef08a" />
+      <Sparkles count={105} scale={[5, 5.5, 5]} size={3.5} speed={0.65} color="#fff1b8" />
     </group>
   );
 }
@@ -192,36 +273,29 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
-  const [isPlayingMusic, setIsPlayingMusic] = useState(false);
-  const [audioVolume, setAudioVolume] = useState(0.4);
-  const audioRef = useRef(null);
+  const [showMusicPlayer, setShowMusicPlayer] = useState(false);
+  const [giftIdeaIndex, setGiftIdeaIndex] = useState(() => Math.floor(Math.random() * GIFT_IDEAS.length));
 
   const shuffledNames = useMemo(() => [...PARTICIPANTS].sort(() => Math.random() - 0.5), [activeModal]);
   const shuffledSymbols = useMemo(() => [...SYMBOLS_DATA].sort(() => Math.random() - 0.5), [findStep]);
 
-  useEffect(() => {
-    audioRef.current = new Audio('https://cdn.pixabay.com/download/audio/2022/11/22/audio_febc508520.mp3?filename=christmas-magic-127177.mp3');
-    audioRef.current.loop = true;
-    audioRef.current.volume = audioVolume;
-    return () => {
-      if (audioRef.current) audioRef.current.pause();
-    };
-  }, []);
-
   const toggleMusic = () => {
-    if (!audioRef.current) return;
-    if (isPlayingMusic) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play().catch(() => {});
-    }
-    setIsPlayingMusic(!isPlayingMusic);
+    playSoundEffect('click');
+    setShowMusicPlayer((visible) => !visible);
   };
 
-  const handleVolumeChange = (e) => {
-    const val = parseFloat(e.target.value);
-    setAudioVolume(val);
-    if (audioRef.current) audioRef.current.volume = val;
+  const refreshGiftIdea = () => {
+    setGiftIdeaIndex((current) => {
+      if (GIFT_IDEAS.length < 2) return current;
+      let next = current;
+      while (next === current) next = Math.floor(Math.random() * GIFT_IDEAS.length);
+      return next;
+    });
+  };
+
+  const useGiftIdea = () => {
+    setNewItemText(GIFT_IDEAS[giftIdeaIndex]);
+    playSoundEffect('click');
   };
 
   const playSoundEffect = (type) => {
@@ -405,7 +479,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#06140e] text-amber-50 font-sans overflow-x-hidden selection:bg-amber-500/30">
+    <div className="secret-santa-app relative min-h-screen bg-[#04110c] text-amber-50 font-sans overflow-x-hidden selection:bg-amber-500/30">
       <div className="fixed inset-0 z-0 pointer-events-none">
         <Canvas camera={{ position: [0, 0, 6], fov: 45 }}>
           <ambientLight intensity={0.6} />
@@ -418,7 +492,7 @@ export default function App() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#06140e] via-transparent to-[#06140e]/80" />
       </div>
 
-      <header className="relative z-10 container mx-auto px-4 py-6 flex items-center justify-between border-b border-emerald-900/40 backdrop-blur-md bg-[#06140e]/40">
+      <header className="relative z-10 container mx-auto px-4 py-5 md:py-6 flex items-center justify-between border-b border-amber-300/10 backdrop-blur-xl bg-[#04110c]/55">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <svg className="w-8 h-8 text-amber-400" viewBox="0 0 40 40" fill="currentColor">
@@ -436,27 +510,36 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 bg-emerald-950/60 border border-emerald-800/50 rounded-full px-4 py-1.5 shadow-lg backdrop-blur-md">
+        <div className="relative flex items-center gap-3 bg-emerald-950/70 border border-amber-400/25 rounded-full px-4 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+          <Music className="w-4 h-4 text-amber-300" />
+          <span className="hidden sm:inline text-xs text-emerald-100 font-medium">Last Christmas</span>
           <button
             onClick={toggleMusic}
-            className="text-amber-300 hover:text-amber-100 transition transform hover:scale-110"
-            title={isPlayingMusic ? "Вимкнути музику" : "Увімкнути Wham! - Last Christmas"}
+            className="text-amber-300 hover:text-white transition transform hover:scale-110"
+            title={showMusicPlayer ? "Закрити плеєр" : "Увімкнути Wham! - Last Christmas"}
+            aria-label={showMusicPlayer ? "Закрити музичний плеєр" : "Відкрити музичний плеєр"}
           >
-            {isPlayingMusic ? <Volume2 className="w-5 h-5 text-amber-400 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-600" />}
+            {showMusicPlayer ? <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" /> : <VolumeX className="w-5 h-5 text-emerald-300" />}
           </button>
-          <div className="hidden sm:flex items-center gap-2">
-            <Music className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-xs text-emerald-200 font-medium">Wham! - Last Christmas</span>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={audioVolume}
-              onChange={handleVolumeChange}
-              className="w-16 h-1 accent-amber-400 bg-emerald-900 rounded-lg appearance-none cursor-pointer"
-            />
-          </div>
+          {showMusicPlayer && (
+            <div className="absolute right-0 top-full mt-3 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-amber-400/30 bg-[#071a13]/95 p-3 shadow-2xl backdrop-blur-xl">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold tracking-wide text-amber-200">WHAM! · LAST CHRISTMAS</span>
+                <button onClick={() => setShowMusicPlayer(false)} className="text-emerald-300 hover:text-white" aria-label="Закрити"><X className="w-4 h-4" /></button>
+              </div>
+              <div className="aspect-video overflow-hidden rounded-xl bg-black">
+                <iframe
+                  title="Wham! - Last Christmas (Official Video)"
+                  src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&controls=1&rel=0"
+                  className="h-full w-full"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-emerald-200/65">Відтворення та гучність керуються у вбудованому YouTube-плеєрі.</p>
+            </div>
+          )}
         </div>
       </header>
 
@@ -466,7 +549,7 @@ export default function App() {
           Магічний простір подарунків
         </div>
 
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold tracking-tight text-slate-100 max-w-4xl drop-shadow-md">
+        <h1 className="hero-title text-4xl md:text-6xl lg:text-7xl font-serif font-bold tracking-tight text-slate-100 max-w-4xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
           Таємний Санта <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 bg-clip-text text-transparent">Interdesign</span>
         </h1>
 
@@ -496,7 +579,7 @@ export default function App() {
 
       {activeModal === 'create' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-2xl bg-[#091f17]/95 border border-amber-500/30 rounded-2xl p-6 md:p-8 shadow-2xl text-left max-h-[90vh] flex flex-col">
+          <div className="modal-glass relative w-full max-w-2xl bg-[#071a13]/95 border border-amber-300/25 rounded-3xl p-6 md:p-8 shadow-[0_30px_100px_rgba(0,0,0,0.6)] text-left max-h-[90vh] flex flex-col">
             <button
               onClick={closeModal}
               className="absolute top-4 right-4 p-2 text-emerald-400 hover:text-amber-300 rounded-lg hover:bg-emerald-900/40 transition"
@@ -574,6 +657,35 @@ export default function App() {
                     </button>
                   </div>
                 </form>
+
+                <div className="mb-5 rounded-2xl border border-amber-400/25 bg-gradient-to-br from-amber-400/[0.10] via-emerald-950/80 to-emerald-950/60 p-4 shadow-[0_10px_35px_rgba(0,0,0,0.18)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-amber-200">
+                      <SparklesIcon className="h-4 w-4" />
+                      <span className="text-xs font-bold uppercase tracking-[0.16em]">Ідея для подарунка</span>
+                    </div>
+                    <span className="text-[10px] uppercase tracking-wider text-emerald-300/60">Спільна добірка</span>
+                  </div>
+                  <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={useGiftIdea}
+                      className="flex-1 rounded-xl border border-amber-300/20 bg-black/15 px-4 py-3 text-left text-sm font-medium text-amber-50 transition hover:border-amber-300/60 hover:bg-amber-300/10"
+                      title="Натисніть, щоб вставити ідею в поле вішліста"
+                    >
+                      <span className="mr-2 text-amber-300">✦</span>{GIFT_IDEAS[giftIdeaIndex]}
+                      <span className="mt-1 block text-[11px] font-normal text-emerald-200/55">Натисніть, щоб вставити в поле. Ідея не збережеться автоматично.</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={refreshGiftIdea}
+                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-600/60 px-4 py-3 text-xs font-semibold text-emerald-100 transition hover:border-amber-300/60 hover:bg-emerald-800/50"
+                    >
+                      <SparklesIcon className="h-4 w-4 text-amber-300" /> Оновити ідею
+                    </button>
+                  </div>
+                  <p className="mt-2 text-[10px] text-emerald-200/45">У добірці {GIFT_IDEAS.length} різних варіантів для натхнення.</p>
+                </div>
 
                 <div className="flex-1 overflow-y-auto pr-1 space-y-3">
                   {isLoading ? (
