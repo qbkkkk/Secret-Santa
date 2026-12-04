@@ -137,8 +137,9 @@
   animation: id-fox-roll 900ms cubic-bezier(.2,.7,.25,1) both;
 }
 
-.id-fox-scene__rolling-ball--stage-1 { --ball-x: 72px; --ball-y: -15px; --ball-scale: 2.8; }
-.id-fox-scene__rolling-ball--stage-2 { --ball-x: 92px; --ball-y: -55px; --ball-scale: 2.2; }
+.id-fox-scene__rolling-ball--stage-0 { --ball-x: 122px; --ball-y: -15px; --ball-scale: 2.9; }
+.id-fox-scene__rolling-ball--stage-1 { --ball-x: 122px; --ball-y: -56px; --ball-scale: 2.3; }
+.id-fox-scene__rolling-ball--stage-2 { --ball-x: 122px; --ball-y: -90px; --ball-scale: 1.7; }
 
 .id-fox-scene__ball-pop {
   transform-box: fill-box;
