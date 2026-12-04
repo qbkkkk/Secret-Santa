@@ -680,24 +680,38 @@ export default function App() {
         throw new Error('Спільне сховище не налаштоване.');
       }
 
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-symbol`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/verify_symbol`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ name: selectedName, symbolId })
+        body: JSON.stringify({ p_name: selectedName, p_symbol_id: symbolId }),
+        cache: 'no-store'
       });
 
-      const data = await res.json();
-      if (data.success) {
+      const responseText = await res.text();
+      let data;
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        throw new Error(`Supabase ${res.status}: некоректна відповідь сервера.`);
+      }
+      if (!res.ok) {
+        throw new Error(`Supabase ${res.status}: ${data.message || data.details || data.hint || responseText || 'помилка RPC'}`);
+      }
+
+      if (data?.success === true) {
         playSoundEffect('success');
-        setWishlistItems(data.wishlist || []);
+        setWishlistItems(Array.isArray(data.wishlist) ? data.wishlist : []);
         setFindStep(3);
-      } else {
+      } else if (data?.success === false) {
         playSoundEffect('error');
         setShowErrorAnimation(true);
         setErrorMessage('Невірний символ! Перевірте символ на вашому квитку.');
+      } else {
+        throw new Error('Supabase RPC повернув неочікувану відповідь.');
       }
     } catch (err) {
       playSoundEffect('error');
