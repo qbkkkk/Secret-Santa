@@ -389,7 +389,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
-  const [isMusicEnabled, setIsMusicEnabled] = useState(false);
+  const [isMusicEnabled, setIsMusicEnabled] = useState(true);
   const musicFrameRef = useRef(null);
 
   const sendMusicCommand = (func, args = []) => {
@@ -666,8 +666,9 @@ export default function App() {
         <iframe
           title="Фонова музика Last Christmas"
           ref={musicFrameRef}
-          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1"
+          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=0&controls=0&rel=0&playsinline=1&enablejsapi=1"
           allow="autoplay; encrypted-media"
+          onLoad={activateMusic}
           aria-hidden="true"
           tabIndex={-1}
           style={{ position: 'fixed', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none', left: '-2px', bottom: '-2px' }}
