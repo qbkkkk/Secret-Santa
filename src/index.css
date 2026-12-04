@@ -150,3 +150,41 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .snowflake { animation: none; display: none; }
 }
+
+
+/* Fine white drifting snow particles */
+.snowfall-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 600px;
+  contain: strict;
+}
+.snow-dot {
+  position: absolute;
+  top: -5vh;
+  display: block;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 0 5px rgba(255, 255, 255, .8), 0 0 13px rgba(226, 242, 255, .38);
+  will-change: transform;
+  animation: premium-snow-drift linear infinite;
+}
+@keyframes premium-snow-drift {
+  0% { transform: translate3d(0, -6vh, 0); }
+  25% { transform: translate3d(calc(var(--snow-drift) * .3), 22vh, 0); }
+  50% { transform: translate3d(calc(var(--snow-drift) * -.22), 51vh, 0); }
+  75% { transform: translate3d(calc(var(--snow-drift) * .62), 78vh, 0); }
+  100% { transform: translate3d(var(--snow-drift), 110vh, 0); }
+}
+
+/* Soft, irregular twinkle for the lily tree's golden garland */
+@keyframes lily-garland-glow {
+  0%, 100% { opacity: .72; filter: drop-shadow(0 0 4px rgba(255, 224, 157, .38)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 11px rgba(255, 224, 157, .82)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow-dot { animation: none; display: none; }
+}
