@@ -592,7 +592,29 @@ export default function App() {
       });
       if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
       const data = await res.json();
-      setWishlistItems(data?.[0]?.items || []);
+      if (data?.length) {
+        setWishlistItems(data[0].items || []);
+      } else {
+        // One-time recovery: migrate this device's old local wishlist only when cloud has no row.
+        const local = localStorage.getItem(`wishlist_${name}`);
+        const localItems = local ? JSON.parse(local) : [];
+        if (Array.isArray(localItems) && localItems.length) {
+          const migration = await fetch(`${SUPABASE_URL}/rest/v1/wishlists?on_conflict=participant_name`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify({ participant_name: name, items: localItems, updated_at: new Date().toISOString() })
+          });
+          if (!migration.ok) throw new Error(`Wishlist migration ${migration.status}: ${await migration.text()}`);
+          setWishlistItems(localItems);
+        } else {
+          setWishlistItems([]);
+        }
+      }
     } catch (err) {
       console.error('Wishlist load error:', err);
       setWishlistItems([]);
