@@ -285,21 +285,10 @@ function SnowParticles({ count = 260, reducedMotion = false }) {
 function AnimatedChristmasTree() {
   const treeRef = useRef();
   const garlandMaterials = useRef([]);
-  const cursorRef = useRef({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handlePointerMove = (event) => {
-      cursorRef.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-      cursorRef.current.y = (event.clientY / window.innerHeight) * 2 - 1;
-    };
-    const resetPointer = () => { cursorRef.current = { x: 0, y: 0 }; };
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('pointerleave', resetPointer);
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerleave', resetPointer);
-    };
-  }, []);
+  const layerRefs = useRef([]);
+  const bulbRefs = useRef([]);
+  const ornamentRefs = useRef([]);
+  const starRef = useRef();
 
   const layers = useMemo(() => [
     { y: -0.55, radius: 1.28, height: 1.28, color: "#075b3b", rotation: 0.12 },
@@ -331,17 +320,42 @@ function AnimatedChristmasTree() {
     };
   }), []);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     const t = state.clock.getElapsedTime();
+    const easeOut = (value) => {
+      const progress = Math.max(0, Math.min(1, value));
+      return 1 - Math.pow(1 - progress, 3);
+    };
+
     if (treeRef.current) {
-      const cursor = cursorRef.current;
-      const targetTiltX = cursor.y * -0.12;
-      const targetTiltZ = cursor.x * -0.16;
-      treeRef.current.rotation.x += (targetTiltX - treeRef.current.rotation.x) * Math.min(1, delta * 2.8);
-      treeRef.current.rotation.z += (targetTiltZ - treeRef.current.rotation.z) * Math.min(1, delta * 2.8);
-      treeRef.current.rotation.y = t * 0.2 + cursor.x * 0.12;
-      treeRef.current.position.y = Math.sin(t * 0.42) * 0.055 - 0.82 + cursor.y * -0.025;
+      treeRef.current.rotation.y = t * 0.2;
+      treeRef.current.position.y = Math.sin(t * 0.42) * 0.055 - 0.82;
     }
+
+    layerRefs.current.forEach((node, index) => {
+      if (!node) return;
+      const progress = easeOut((t - index * 0.24) / 0.58);
+      node.scale.set(1, Math.max(0.001, progress), 1);
+      node.position.y = layers[index].y - (layers[index].height * 0.5) * (1 - progress);
+    });
+
+    ornamentRefs.current.forEach((node, index) => {
+      if (!node) return;
+      const progress = easeOut((t - 1.68 - index * 0.027) / 0.42);
+      node.scale.setScalar(Math.max(0.001, progress));
+    });
+
+    bulbRefs.current.forEach((node, index) => {
+      if (!node) return;
+      const progress = easeOut((t - 1.72 - index * 0.0115) / 0.34);
+      node.scale.setScalar(Math.max(0.001, progress));
+    });
+
+    if (starRef.current) {
+      const progress = easeOut((t - 2.25) / 0.55);
+      starRef.current.scale.setScalar(Math.max(0.001, progress));
+    }
+
     garlandMaterials.current.forEach((material, index) => {
       if (material) {
         material.emissiveIntensity = 0.35 + (Math.sin(t * 3 + (garland[index]?.phase || 0)) + 1) * 0.95;
@@ -357,7 +371,18 @@ function AnimatedChristmasTree() {
       </mesh>
 
       {layers.map((layer, index) => (
-        <group key={index} position={[0, layer.y, 0]} rotation={[0, layer.rotation, 0]}>
+        <group
+          key={index}
+          ref={(node) => {
+            if (node) {
+              layerRefs.current[index] = node;
+              node.scale.set(1, 0.001, 1);
+              node.position.y = layer.y - layer.height * 0.5;
+            }
+          }}
+          position={[0, layer.y, 0]}
+          rotation={[0, layer.rotation, 0]}
+        >
           <mesh>
             <coneGeometry args={[layer.radius, layer.height, 7, 1]} />
             <meshStandardMaterial
@@ -377,7 +402,16 @@ function AnimatedChristmasTree() {
       ))}
 
       {garland.map((bulb, index) => (
-        <mesh key={index} position={bulb.position}>
+        <mesh
+          key={index}
+          ref={(node) => {
+            if (node) {
+              bulbRefs.current[index] = node;
+              node.scale.setScalar(0.001);
+            }
+          }}
+          position={bulb.position}
+        >
           <sphereGeometry args={[0.031, 8, 6]} />
           <meshStandardMaterial
             ref={(material) => { if (material) garlandMaterials.current[index] = material; }}
@@ -398,7 +432,16 @@ function AnimatedChristmasTree() {
       ))}
 
       {ornaments.map((ornament, index) => (
-        <mesh key={index} position={ornament.position}>
+        <mesh
+          key={index}
+          ref={(node) => {
+            if (node) {
+              ornamentRefs.current[index] = node;
+              node.scale.setScalar(0.001);
+            }
+          }}
+          position={ornament.position}
+        >
           <octahedronGeometry args={[0.075, 0]} />
           <meshStandardMaterial
             color={ornament.color}
@@ -411,7 +454,15 @@ function AnimatedChristmasTree() {
         </mesh>
       ))}
 
-      <group position={[0, 2.43, 0]}>
+      <group
+        ref={(node) => {
+          if (node) {
+            starRef.current = node;
+            node.scale.setScalar(0.001);
+          }
+        }}
+        position={[0, 2.43, 0]}
+      >
         <mesh>
           <octahedronGeometry args={[0.2, 0]} />
           <meshStandardMaterial color="#f3d28a" emissive="#d4a64e" emissiveIntensity={1.5} flatShading />
@@ -440,7 +491,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
-  const [isMusicEnabled, setIsMusicEnabled] = useState(true);
+  const [isMusicEnabled, setIsMusicEnabled] = useState(false);
   const [showMusicHint, setShowMusicHint] = useState(true);
   const musicFrameRef = useRef(null);
 
@@ -679,7 +730,7 @@ export default function App() {
           <pointLight position={[10, 10, 10]} intensity={1.5} color="#fef08a" />
           <directionalLight position={[-5, 5, 5]} intensity={0.8} color="#10b981" />
           <Suspense fallback={null}>
-            <SnowParticles />
+            <SnowParticles count={520} />
             <AnimatedChristmasTree />
           </Suspense>
         </Canvas>
@@ -727,9 +778,8 @@ export default function App() {
         <iframe
           title="Фонова музика Last Christmas"
           ref={musicFrameRef}
-          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=0&controls=0&rel=0&playsinline=1&enablejsapi=1"
+          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1"
           allow="autoplay; encrypted-media"
-          onLoad={activateMusic}
           aria-hidden="true"
           tabIndex={-1}
           style={{ position: 'fixed', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none', left: '-2px', bottom: '-2px' }}
