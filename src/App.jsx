@@ -181,6 +181,21 @@ const GIFT_IDEAS = [
 function AnimatedChristmasTree() {
   const treeRef = useRef();
   const garlandMaterials = useRef([]);
+  const cursorRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handlePointerMove = (event) => {
+      cursorRef.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      cursorRef.current.y = (event.clientY / window.innerHeight) * 2 - 1;
+    };
+    const resetPointer = () => { cursorRef.current = { x: 0, y: 0 }; };
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerleave', resetPointer);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerleave', resetPointer);
+    };
+  }, []);
 
   const layers = useMemo(() => [
     { y: -0.55, radius: 1.28, height: 1.28, color: "#dce8dc", rotation: 0.12 },
@@ -212,11 +227,16 @@ function AnimatedChristmasTree() {
     };
   }), []);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
     if (treeRef.current) {
-      treeRef.current.rotation.y = t * 0.2;
-      treeRef.current.position.y = Math.sin(t * 0.42) * 0.055 - 0.82;
+      const cursor = cursorRef.current;
+      const targetTiltX = cursor.y * -0.12;
+      const targetTiltZ = cursor.x * -0.16;
+      treeRef.current.rotation.x += (targetTiltX - treeRef.current.rotation.x) * Math.min(1, delta * 2.8);
+      treeRef.current.rotation.z += (targetTiltZ - treeRef.current.rotation.z) * Math.min(1, delta * 2.8);
+      treeRef.current.rotation.y = t * 0.2 + cursor.x * 0.12;
+      treeRef.current.position.y = Math.sin(t * 0.42) * 0.055 - 0.82 + cursor.y * -0.025;
     }
     garlandMaterials.current.forEach((material, index) => {
       if (material) {
