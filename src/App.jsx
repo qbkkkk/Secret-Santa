@@ -772,7 +772,7 @@ export default function App() {
         />
       </header>
 
-      <main className="hero-main relative z-10 container mx-auto px-4 py-12 md:py-20 flex flex-col items-center text-center">
+      <main className="relative z-10 container mx-auto px-4 py-12 md:py-20 flex flex-col items-center text-center">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 border border-amber-500/30 text-amber-300 text-xs tracking-wider uppercase mb-6 shadow-inner backdrop-blur-md">
           <SparklesIcon className="w-4 h-4 text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
           Магічний простір подарунків
@@ -806,19 +806,6 @@ export default function App() {
         </div>
       </main>
 
-      <section className="how-it-works relative z-10 mx-auto w-full max-w-6xl px-4 pb-20" aria-labelledby="how-it-works-title">
-        <div className="section-heading mx-auto mb-8 max-w-2xl text-center">
-          <span className="section-eyebrow">Три прості кроки</span>
-          <h2 id="how-it-works-title" className="mt-3 font-serif text-3xl font-bold text-amber-100 sm:text-4xl">Як працює Таємний Санта?</h2>
-          <p className="mt-3 text-sm leading-relaxed text-emerald-100/65 sm:text-base">Усе вже готово для маленького святкового сюрпризу.</p>
-        </div>
-        <div className="steps-grid grid grid-cols-1 gap-4 md:grid-cols-3">
-          <article className="step-card"><span className="step-number">01</span><div className="step-icon"><Gift className="h-6 w-6" /></div><h3>Створи вішліст</h3><p>Обери своє ім’я та додай подарунки, які хотів би отримати.</p></article>
-          <article className="step-card"><span className="step-number">02</span><div className="step-icon"><Search className="h-6 w-6" /></div><h3>Знайди колегу</h3><p>Обери ім’я людини, для якої готуєш новорічний подарунок.</p></article>
-          <article className="step-card"><span className="step-number">03</span><div className="step-icon"><SparklesIcon className="h-6 w-6" /></div><h3>Відкрий бажання</h3><p>Підтверди символ зі свого квитка та переглянь побажання.</p></article>
-        </div>
-      </section>
-
       {activeModal === 'create' && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto overscroll-contain p-2 sm:p-4 bg-black/70 backdrop-blur-md animate-fade-in">
           <div className="modal-glass relative my-auto w-full max-w-2xl bg-[#071a13]/95 border border-amber-300/25 rounded-3xl p-4 sm:p-6 md:p-8 shadow-[0_30px_100px_rgba(0,0,0,0.6)] text-left max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-y-auto overscroll-contain flex flex-col">
@@ -845,8 +832,7 @@ export default function App() {
                       }}
                       className="p-4 rounded-xl bg-emerald-950/80 border border-emerald-800/60 hover:border-amber-400 text-amber-100 font-medium text-center hover:bg-emerald-900/70 transition transform hover:-translate-y-0.5"
                     >
-                      <span className="participant-symbol">{SYMBOLS_DATA.find((symbol) => symbol.id === PARTICIPANT_SYMBOLS[name])?.svg}</span>
-                      <span>{name}</span>
+                      {name}
                     </button>
                   ))}
                 </div>
@@ -1063,8 +1049,7 @@ export default function App() {
             )}
 
             {findStep === 3 && (
-              <div className="flex flex-col min-h-0 wishlist-reveal">
-                <div className="gift-reveal-banner"><span className="gift-reveal-glow"><Gift className="h-7 w-7" /></span><div><span className="section-eyebrow">Маленька святкова таємниця</span><p>Бажання вже відкриті ✨</p></div></div>
+              <div className="flex flex-col min-h-0">
                 <div className="flex items-center justify-between border-b border-emerald-800/60 pb-4 mb-4">
                   <div>
                     <span className="text-xs text-amber-400 uppercase tracking-widest font-semibold flex items-center gap-1.5">
