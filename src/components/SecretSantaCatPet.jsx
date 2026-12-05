@@ -375,7 +375,7 @@ export default function SecretSantaCatPet() {
       ))}
 
       {notes.map((note) => (
-        <aside key={note.id} className="sg-cat-note" style={{ left: Math.max(12, note.x), top: note.y, transform: 'rotate(' + note.rotation + 'deg)' }}>
+        <aside key={note.id} className="sg-cat-note" style={{ left: note.x, top: note.y, transform: 'rotate(' + note.rotation + 'deg)' }}>
           <div className="sg-cat-note-header">
             <span>SECRET SANTA NOTE</span>
             <button type="button" onClick={() => closeNote(note.id)} aria-label="Закрити записку">×</button>
