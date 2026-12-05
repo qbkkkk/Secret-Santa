@@ -17,7 +17,6 @@ import {
   AlertCircle,
   Loader2
 } from 'lucide-react';
-import SecretSantaCatPet from './components/SecretSantaCatPet';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -729,7 +728,6 @@ export default function App() {
           <pointLight position={[10, 10, 10]} intensity={1.5} color="#fef08a" />
           <directionalLight position={[-5, 5, 5]} intensity={0.8} color="#10b981" />
           <Suspense fallback={null}>
-            <SnowParticles count={520} />
             <AnimatedChristmasTree />
           </Suspense>
         </Canvas>
@@ -1110,7 +1108,6 @@ export default function App() {
         </div>
       )}
 
-      <SecretSantaCatPet />
 
       <footer className="relative z-10 border-t border-emerald-900/40 py-8 text-center text-xs text-emerald-400/60 backdrop-blur-md bg-[#06140e]/60">
         <p>© 2026 INTERDESIGN. Усі права захищено. Магічного Нового Року!</p>
