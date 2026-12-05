@@ -508,24 +508,7 @@ export default function App() {
   const [showErrorAnimation, setShowErrorAnimation] = useState(false);
   const [isMusicEnabled, setIsMusicEnabled] = useState(false);
   const [showMusicHint, setShowMusicHint] = useState(true);
-  const musicFrameRef = useRef(null);
-
-  const sendMusicCommand = (func, args = []) => {
-    musicFrameRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: 'command', func, args }),
-      'https://www.youtube.com'
-    );
-  };
-
-  const activateMusic = () => {
-    sendMusicCommand('unMute');
-    sendMusicCommand('setVolume', [65]);
-    sendMusicCommand('playVideo');
-  };
-
-  const muteMusic = () => {
-    sendMusicCommand('mute');
-  };
+  const audioRef = useRef(null);
   const [giftIdeaIndex, setGiftIdeaIndex] = useState(() => Math.floor(Math.random() * GIFT_IDEAS.length));
 
   const shuffledNames = useMemo(() => [...PARTICIPANTS].sort(() => Math.random() - 0.5), [activeModal]);
@@ -534,13 +517,20 @@ export default function App() {
   const toggleMusic = () => {
     setShowMusicHint(false);
     playSoundEffect('click');
+
+    const audio = audioRef.current;
+    if (!audio) return;
+
     if (isMusicEnabled) {
-      muteMusic();
+      audio.pause();
       setIsMusicEnabled(false);
-    } else {
-      setIsMusicEnabled(true);
-      activateMusic();
+      return;
     }
+
+    audio.volume = 0.65;
+    audio.play()
+      .then(() => setIsMusicEnabled(true))
+      .catch(() => setIsMusicEnabled(false));
   };
 
   const refreshGiftIdea = () => {
@@ -773,14 +763,12 @@ export default function App() {
             </div>
           )}
         </div>
-        <iframe
-          title="Фонова музика Last Christmas"
-          ref={musicFrameRef}
-          src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1"
-          allow="autoplay; encrypted-media"
+        <audio
+          ref={audioRef}
+          src={`${import.meta.env.BASE_URL}music/wham-last-christmas.mp3`}
+          loop
+          preload="metadata"
           aria-hidden="true"
-          tabIndex={-1}
-          style={{ position: 'fixed', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none', left: '-2px', bottom: '-2px' }}
         />
       </header>
 
