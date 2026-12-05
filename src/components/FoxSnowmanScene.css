@@ -120,8 +120,32 @@
 }
 
 .id-fox-scene__snowman.is-fallen {
-  animation: id-fox-snowman-fall 700ms cubic-bezier(.4,.05,.8,.4) forwards;
   pointer-events: none;
+}
+.id-fox-scene__snowball {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--base {
+  animation: id-fox-snow-base 850ms cubic-bezier(.2,.7,.25,1) forwards;
+}
+.id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--middle {
+  animation: id-fox-snow-middle 820ms cubic-bezier(.2,.7,.25,1) forwards;
+}
+.id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--head {
+  animation: id-fox-snow-head 760ms cubic-bezier(.2,.7,.25,1) forwards;
+}
+.id-fox-scene__snowman-middle-details,
+.id-fox-scene__snowman-head-details {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.id-fox-scene__snowman.is-fallen .id-fox-scene__snowman-middle-details {
+  animation: id-fox-snow-middle 820ms cubic-bezier(.2,.7,.25,1) forwards;
+}
+.id-fox-scene__snowman.is-fallen .id-fox-scene__snowman-head-details {
+  animation: id-fox-snow-head 760ms cubic-bezier(.2,.7,.25,1) forwards;
 }
 
 .id-fox-scene__snow-pieces {
@@ -240,10 +264,23 @@
   25% { transform: translateX(45px) translateY(-8px) rotate(8deg); opacity: 1; }
   100% { transform: translateX(720px) translateY(8px) rotate(18deg); opacity: 0; }
 }
-@keyframes id-fox-snowman-fall {
-  0% { transform: rotate(0) translate(0,0); opacity: 1; }
-  55% { transform: rotate(52deg) translate(12px,-5px); }
-  100% { transform: rotate(82deg) translate(24px,12px); opacity: .9; }
+@keyframes id-fox-snow-base {
+  0% { transform: translate(0,0) rotate(0) scale(1); }
+  28% { transform: translate(-7px,7px) rotate(-12deg) scale(1.04); }
+  62% { transform: translate(-25px,18px) rotate(-42deg) scale(1.02); }
+  100% { transform: translate(-38px,23px) rotate(-72deg) scale(.98); }
+}
+@keyframes id-fox-snow-middle {
+  0% { transform: translate(0,0) rotate(0) scale(1); }
+  25% { transform: translate(12px,-4px) rotate(12deg) scale(1.03); }
+  62% { transform: translate(33px,12px) rotate(58deg) scale(1); }
+  100% { transform: translate(48px,21px) rotate(105deg) scale(.98); }
+}
+@keyframes id-fox-snow-head {
+  0% { transform: translate(0,0) rotate(0) scale(1); }
+  24% { transform: translate(15px,-13px) rotate(20deg) scale(1.08); }
+  62% { transform: translate(39px,-2px) rotate(95deg) scale(1.02); }
+  100% { transform: translate(58px,17px) rotate(180deg) scale(.98); }
 }
 @keyframes id-fox-pieces {
   from { opacity: 0; transform: translateY(-5px); }
@@ -252,7 +289,6 @@
 
 @media (max-width: 640px) {
   .id-fox-scene__art { height: 160px; }
-  .id-fox-scene__hint { font-size: 9px; letter-spacing: .08em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -269,8 +305,13 @@
   .id-fox-scene__fox.is-peek,
   .id-fox-scene__fox.is-offended,
   .id-fox-scene__fox.is-running,
-  .id-fox-scene__snowman.is-fallen,
+  .id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--base,
+  .id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--middle,
+  .id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--head,
+  .id-fox-scene__snowman.is-fallen .id-fox-scene__snowman-middle-details,
+  .id-fox-scene__snowman.is-fallen .id-fox-scene__snowman-head-details,
   .id-fox-scene__snow-pieces,
+  .id-fox-scene__snowball,
   .id-fox-scene__rolling-ball,
   .id-fox-scene__ball-pop,
   .id-fox-scene__details {
@@ -279,5 +320,19 @@
   .id-fox-scene__fox,
   .id-fox-scene__paw {
     transition: none !important;
+  }
+}
+
+.id-fox-scene__snowman.is-ready:hover .id-fox-scene__snowball--head {
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.42));
+}
+.id-fox-scene__fox:hover {
+  filter: drop-shadow(0 2px 5px rgba(245,143,78,.28));
+}
+@media (prefers-reduced-motion: reduce) {
+  .id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--base,
+  .id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--middle,
+  .id-fox-scene__snowman.is-fallen .id-fox-scene__snowball--head {
+    animation-duration: 1ms !important;
   }
 }
