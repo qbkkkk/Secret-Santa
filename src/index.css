@@ -136,3 +136,48 @@ body {
   0%, 100% { opacity: .72; filter: drop-shadow(0 0 4px rgba(255, 224, 157, .38)); }
   50% { opacity: 1; filter: drop-shadow(0 0 11px rgba(255, 224, 157, .82)); }
 }
+
+
+/* Premium winter redesign */
+:root{--ss-forest:#061710;--ss-gold:#dfbd75;--ss-gold-bright:#f4d99a;--ss-cream:#fff8e8;--ss-muted:rgba(224,239,225,.68);--ss-line:rgba(222,190,121,.19)}
+.secret-santa-app{position:relative;overflow:clip}
+.secret-santa-app>header{border-color:var(--ss-line);box-shadow:0 12px 40px rgba(0,0,0,.16)}
+.secret-santa-app>header>div:first-child svg{filter:drop-shadow(0 0 12px rgba(226,190,112,.25))}
+.secret-santa-app>header>div:nth-child(2){border-color:rgba(223,189,117,.28);background:linear-gradient(135deg,rgba(12,43,29,.9),rgba(4,20,14,.9))}
+.hero-main{min-height:min(720px,calc(100svh - 82px));justify-content:center;padding-top:clamp(4rem,9vh,8rem);padding-bottom:clamp(4rem,9vh,8rem);isolation:isolate}
+.hero-main:before{content:"";position:absolute;z-index:-1;width:min(76vw,780px);aspect-ratio:1;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(27,116,73,.18),rgba(211,174,98,.055) 42%,transparent 70%);filter:blur(12px);pointer-events:none}
+.hero-main>div:first-child{border-color:rgba(228,195,126,.32);background:rgba(5,31,21,.74);box-shadow:0 8px 35px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.06);letter-spacing:.16em}
+.hero-title{max-width:980px;font-size:clamp(2.8rem,7vw,6.3rem);line-height:1.04;letter-spacing:-.055em;text-shadow:0 10px 50px rgba(0,0,0,.72),0 0 55px rgba(217,181,105,.12)}
+.hero-description{max-width:680px;color:rgba(244,248,235,.88);background:linear-gradient(135deg,rgba(3,23,15,.78),rgba(5,28,19,.45));border:1px solid rgba(221,190,125,.1);box-shadow:0 18px 55px rgba(0,0,0,.2);backdrop-filter:blur(10px)}
+.hero-main>div:last-child{max-width:720px;gap:1rem}
+.hero-main>div:last-child button{min-height:58px;border-radius:16px;letter-spacing:-.01em}
+.hero-main>div:last-child button:first-child{box-shadow:0 12px 35px rgba(215,173,83,.2),inset 0 1px rgba(255,255,255,.32)}
+.hero-main>div:last-child button:last-child{background:linear-gradient(135deg,rgba(9,48,32,.94),rgba(4,25,17,.94));border-color:rgba(222,190,121,.32);box-shadow:0 12px 35px rgba(0,0,0,.2)}
+.hero-main>div:last-child button:hover{transform:translateY(-3px)}
+.how-it-works{padding-top:1.2rem}
+.section-eyebrow{display:inline-block;color:var(--ss-gold);font-size:.68rem;font-weight:800;letter-spacing:.19em;line-height:1.5;text-transform:uppercase}
+.steps-grid{perspective:1000px}
+.step-card{position:relative;min-height:220px;overflow:hidden;padding:1.65rem;border:1px solid rgba(220,190,126,.16);border-radius:22px;background:linear-gradient(145deg,rgba(12,43,29,.82),rgba(4,19,13,.82));box-shadow:0 18px 50px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.045);backdrop-filter:blur(16px);transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.step-card:after{content:"";position:absolute;width:190px;height:190px;right:-100px;bottom:-120px;border-radius:50%;background:rgba(218,181,104,.12);filter:blur(25px);pointer-events:none}
+.step-card:hover{transform:translateY(-5px);border-color:rgba(230,198,132,.42);box-shadow:0 24px 60px rgba(0,0,0,.26),0 0 28px rgba(205,167,92,.06)}
+.step-number{position:absolute;top:1.25rem;right:1.4rem;color:rgba(228,198,137,.42);font:700 1.1rem/1 ui-monospace,monospace;letter-spacing:.08em}
+.step-icon{display:grid;width:48px;height:48px;place-items:center;margin-bottom:1.2rem;border:1px solid rgba(229,195,126,.27);border-radius:15px;color:var(--ss-gold-bright);background:linear-gradient(145deg,rgba(211,173,99,.16),rgba(13,68,43,.35));box-shadow:0 8px 25px rgba(0,0,0,.18)}
+.step-card h3{color:#fff1cf;font:700 1.12rem/1.3 Georgia,serif}
+.step-card p{margin-top:.55rem;max-width:30ch;color:var(--ss-muted);font-size:.88rem;line-height:1.65}
+.participant-symbol{display:grid;place-items:center;margin:0 auto .55rem}
+.participant-symbol svg{width:2.7rem;height:2.7rem}
+.secret-santa-app .grid button:has(.participant-symbol){min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:17px;background:linear-gradient(145deg,rgba(9,45,29,.94),rgba(4,23,16,.94));border-color:rgba(216,190,132,.18);box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 22px rgba(0,0,0,.13)}
+.secret-santa-app .grid button:has(.participant-symbol):hover{border-color:rgba(240,205,131,.7);box-shadow:0 0 24px rgba(218,180,101,.1)}
+.modal-glass,.secret-santa-app [class*="max-w-2xl"][class*="rounded-2xl"]{border-radius:25px;border-color:rgba(225,190,117,.25);background:linear-gradient(145deg,rgba(8,31,22,.985),rgba(3,15,11,.985));box-shadow:0 35px 110px rgba(0,0,0,.68),inset 0 1px rgba(255,255,255,.055)}
+.secret-santa-app input,.secret-santa-app select{min-height:46px;border-radius:12px;border-color:rgba(221,190,125,.22);background-color:rgba(3,24,16,.76)}
+.secret-santa-app input::placeholder{color:rgba(190,218,195,.48)}
+.secret-santa-app input:focus,.secret-santa-app select:focus{border-color:rgba(235,199,124,.72);box-shadow:0 0 0 3px rgba(220,183,105,.1)}
+.secret-santa-app form button[type=submit]{min-height:46px;border-radius:12px}
+.gift-reveal-banner{display:flex;align-items:center;gap:1rem;margin:0 0 1.2rem;padding:1rem 1.15rem;border:1px solid rgba(224,190,117,.28);border-radius:18px;background:radial-gradient(circle at 12% 50%,rgba(218,179,102,.16),transparent 45%),linear-gradient(120deg,rgba(10,55,35,.8),rgba(6,28,19,.85));animation:giftRevealIn .65s cubic-bezier(.2,.8,.2,1) both}
+.gift-reveal-glow{display:grid;width:48px;height:48px;flex:0 0 auto;place-items:center;color:#f5d995;border-radius:15px;background:rgba(224,190,117,.13);box-shadow:0 0 28px rgba(224,190,117,.14)}
+.gift-reveal-banner p{margin-top:.2rem;color:#fff1cf;font:700 1.15rem Georgia,serif}
+@keyframes giftRevealIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.secret-santa-app footer{border-color:var(--ss-line);background:linear-gradient(180deg,rgba(4,18,12,.4),rgba(2,10,7,.9));letter-spacing:.035em}
+@media(min-width:900px){.hero-main{padding-top:5.5rem;padding-bottom:5.5rem}}
+@media(max-width:640px){.hero-main{min-height:auto;padding-top:4.5rem;padding-bottom:4.5rem}.hero-title{font-size:clamp(2.55rem,12vw,4rem);line-height:1.08}.hero-description{font-size:.94rem;line-height:1.7;padding:.85rem .8rem}.hero-main>div:last-child{margin-top:1.7rem;gap:.75rem}.hero-main>div:last-child button{width:100%;min-height:56px;padding:.95rem 1rem}.how-it-works{padding-bottom:3.5rem}.step-card{min-height:0;padding:1.25rem}.step-icon{width:43px;height:43px;margin-bottom:.9rem}.participant-symbol svg{width:2.35rem;height:2.35rem}.secret-santa-app .grid button:has(.participant-symbol){min-height:100px;padding:.85rem .55rem}}
+@media(prefers-reduced-motion:reduce){.step-card,.hero-main>div:last-child button{transition:none}.step-card:hover,.hero-main>div:last-child button:hover{transform:none}.gift-reveal-banner{animation:none}}
