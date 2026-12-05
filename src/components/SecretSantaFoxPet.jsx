@@ -187,19 +187,6 @@ export default function SecretSantaFoxPet() {
         const vx = dx / distance * speed * dt;
         const vy = dy / distance * speed * dt;
         posRef.current = { x: pos.x + vx, y: pos.y + vy };
-        if (Math.abs(dx) > 1.5) setFacingLeft(dx < 0);
-        setMoving(true);
-        if (current === 'STEAL_CURSOR') {
-          setStolenCursor({ x: posRef.current.x + (dx < 0 ? -34 : 34), y: posRef.current.y - 10 });
-        }
-        if (current === 'DRAG_NOTE') {
-          const note = notesRef.current[notesRef.current.length - 1];
-          if (note) {
-            const moved = notesRef.current.map((item) => item.id === note.id ? { ...item, x: posRef.current.x - 115, y: posRef.current.y - 28 } : item);
-            notesRef.current = moved;
-            setNotes(moved);
-          }
-        }
         stepRef.current += Math.hypot(vx, vy);
         if (stepRef.current > 38 && now - lastPrint > 180) {
           stepRef.current = 0;
@@ -243,9 +230,22 @@ export default function SecretSantaFoxPet() {
         }
       }
 
-      if (now - lastRenderRef.current > 30) {
+      if (now - lastRenderRef.current > 32) {
         lastRenderRef.current = now;
         setPosition({ ...posRef.current });
+        if (Math.abs(dx) > 1.5 && distance > 9) setFacingLeft(dx < 0);
+        setMoving(distance > 9);
+        if (current === 'STEAL_CURSOR' && distance > 9) {
+          setStolenCursor({ x: posRef.current.x + (dx < 0 ? -34 : 34), y: posRef.current.y - 10 });
+        }
+        if (current === 'DRAG_NOTE' && distance > 9) {
+          const note = notesRef.current[notesRef.current.length - 1];
+          if (note) {
+            const moved = notesRef.current.map((item) => item.id === note.id ? { ...item, x: posRef.current.x - 115, y: posRef.current.y - 28 } : item);
+            notesRef.current = moved;
+            setNotes(moved);
+          }
+        }
       }
       raf = requestAnimationFrame(tick);
     };
