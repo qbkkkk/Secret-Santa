@@ -728,6 +728,7 @@ export default function App() {
           <pointLight position={[10, 10, 10]} intensity={1.5} color="#fef08a" />
           <directionalLight position={[-5, 5, 5]} intensity={0.8} color="#10b981" />
           <Suspense fallback={null}>
+            <SnowParticles count={520} />
             <AnimatedChristmasTree />
           </Suspense>
         </Canvas>
