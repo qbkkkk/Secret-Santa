@@ -94,16 +94,6 @@ const SYMBOLS_DATA = [
       <circle cx="50" cy="50" r="8" fill="#f43f5e"/>
     </svg>
   )},
-  { id: 'christmas_wreath', name: 'Різдвяний вінок', svg: (
-    <svg viewBox="0 0 100 100" className="w-12 h-12 text-emerald-600 drop-shadow-[0_0_8px_rgba(16,185,129,0.6)]">
-      <circle cx="50" cy="50" r="31" fill="none" stroke="currentColor" strokeWidth="13" strokeDasharray="8 3" strokeLinecap="round"/>
-      <circle cx="50" cy="50" r="22" fill="none" stroke="#a7f3d0" strokeWidth="2" opacity="0.8"/>
-      <path d="M42 20 C30 8 25 20 37 28 C23 27 24 41 42 38 C35 49 47 54 50 40 C55 54 68 48 59 37 C76 40 78 26 63 27 C75 16 63 7 54 21" fill="#dc2626" stroke="#991b1b" strokeWidth="1.5"/>
-      <circle cx="50" cy="30" r="4" fill="#fbbf24"/>
-      <circle cx="28" cy="48" r="3" fill="#dc2626"/>
-      <circle cx="70" cy="58" r="3" fill="#dc2626"/>
-    </svg>
-  )},
   { id: 'golden_flower', name: 'Золота квітка', svg: (
     <svg viewBox="0 0 100 100" className="w-12 h-12 text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]">
       <circle cx="50" cy="50" r="12" fill="#78350f"/>
@@ -114,7 +104,7 @@ const SYMBOLS_DATA = [
 
 const PARTICIPANTS = [
   'Ірина', 'Тетяна', 'Людмила', 'Володимир', 'Лілія', 'Діана',
-  'Даша', 'Валерія', 'Максим', 'Наталка', 'Світлана', 'Валентина', 'Аліна'
+  'Даша', 'Валерія', 'Максим', 'Наталка', 'Світлана', 'Валентина'
 ];
 
 const PARTICIPANT_SYMBOLS = {
@@ -129,8 +119,7 @@ const PARTICIPANT_SYMBOLS = {
   'Максим': 'gingerbread',
   'Наталка': 'bauble',
   'Світлана': 'fireworks',
-  'Валентина': 'golden_flower',
-  'Аліна': 'christmas_wreath'
+  'Валентина': 'golden_flower'
 };
 
 const GIFT_IDEAS = [
